@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoGrader v3 — Interface & Interaction Spec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f6f2ea; --paper-2:#efe9dd;
+    --ink:#1c1a17; --ink-soft:#3d3833; --ink-faint:#7a7368;
+    --rule:#d9d0bf; --rule-strong:#c3b8a2;
+    --blueprint:#1f3d57; --ochre:#a8731f; --teal:#2f6b5e; --rust:#9c3d28;
+    /* app mockup palette */
+    --app-bg:#fbf9f4; --app-ink:#22201c; --app-line:#e2dccd;
+    --app-teal:#2f6b5e; --app-teal-soft:#e3efe9;
+    --app-gold:#a8731f; --app-gold-soft:#f4ecd9;
+    --app-rust:#9c3d28; --app-rust-soft:#f4e2dc;
+    --app-blue:#2f5876; --app-blue-soft:#e7eef3;
+    --maxw:960px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--paper);
+    background-image:radial-gradient(circle at 1px 1px, rgba(28,26,23,0.035) 1px, transparent 0);
+    background-size:22px 22px;
+    color:var(--ink);font-family:'Newsreader',Georgia,serif;font-size:18px;line-height:1.66;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px 120px;}
+  header.masthead{padding:74px 0 34px;border-bottom:2px solid var(--ink);animation:rise .7s ease both;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--blueprint);font-weight:600;margin:0 0 18px;}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(38px,6.4vw,62px);line-height:1.03;letter-spacing:-.02em;margin:0 0 14px;}
+  h1 em{color:var(--rust);font-style:italic;font-weight:500;}
+  .lede{font-size:clamp(18px,2.3vw,22px);color:var(--ink-soft);max-width:44em;margin:0;}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:28px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--ink-faint);letter-spacing:.04em;}
+  .meta-row b{color:var(--ink-soft);font-weight:600;}
+
+  section{padding-top:54px;animation:rise .7s ease both;}
+  h2{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(25px,3.4vw,34px);letter-spacing:-.015em;line-height:1.1;margin:0 0 12px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;}
+  h2 .num{font-family:'IBM Plex Mono',monospace;font-size:.45em;color:var(--blueprint);font-weight:600;letter-spacing:.05em;}
+  h3{font-family:'Fraunces',serif;font-weight:600;font-size:20px;margin:30px 0 8px;letter-spacing:-.01em;}
+  .sub{color:var(--ink-faint);font-style:italic;margin:0 0 22px;font-size:17px;}
+  p{margin:0 0 17px;}
+  strong{font-weight:600;color:var(--ink);}
+  em{font-style:italic;}
+  .lead-rule{height:2px;background:var(--rule-strong);border:0;margin:0 0 26px;width:64px;}
+  code{font-family:'IBM Plex Mono',monospace;font-size:.84em;background:var(--paper-2);padding:1px 6px;border-radius:3px;border:1px solid var(--rule);}
+
+  .callout{border-left:3px solid var(--ink);background:rgba(255,255,255,.5);padding:18px 22px;margin:24px 0;border-radius:0 6px 6px 0;}
+  .callout .ctag{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;display:block;margin-bottom:8px;}
+  .callout p:last-child{margin-bottom:0;}
+  .callout.note{border-color:var(--blueprint);background:#eef0f4;} .callout.note .ctag{color:var(--blueprint);}
+  .callout.rec{border-color:var(--teal);background:#e6efe9;} .callout.rec .ctag{color:var(--teal);}
+
+  ul.clean{padding-left:1.2em;margin:0 0 17px;} ul.clean li{margin-bottom:10px;padding-left:4px;}
+  ul.spec{list-style:none;padding:0;margin:14px 0 18px;}
+  ul.spec li{padding:9px 0 9px 24px;border-bottom:1px solid var(--rule);position:relative;font-size:15.5px;color:var(--ink-soft);line-height:1.5;}
+  ul.spec li:first-child{border-top:1px solid var(--rule);}
+  ul.spec li::before{content:"";position:absolute;left:4px;top:17px;width:7px;height:7px;border:1.5px solid var(--blueprint);border-radius:1px;}
+  ul.spec li b{color:var(--ink);font-weight:600;}
+
+  .flowmap{display:flex;align-items:stretch;gap:0;margin:28px 0 8px;flex-wrap:wrap;}
+  .flowstage{flex:1;min-width:150px;border:1px solid var(--rule-strong);border-radius:8px;background:rgba(255,255,255,.45);padding:16px 18px;margin:0 20px 12px 0;position:relative;}
+  .flowstage:last-child{margin-right:0;}
+  .flowstage:not(:last-child)::after{content:"";position:absolute;right:-14px;top:50%;width:11px;height:11px;border-top:2px solid var(--blueprint);border-right:2px solid var(--blueprint);transform:translateY(-50%) rotate(45deg);}
+  .flowstage .fp{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--blueprint);margin:0 0 6px;}
+  .flowstage .ft{font-family:'Fraunces',serif;font-weight:600;font-size:16px;margin:0 0 4px;}
+  .flowstage .fd{font-size:13px;color:var(--ink-soft);margin:0;line-height:1.4;}
+  .phasetag{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;padding:2px 8px;border-radius:3px;}
+  .phasetag.author{background:var(--app-gold-soft);color:var(--app-gold);}
+  .phasetag.grade{background:var(--app-teal-soft);color:var(--app-teal);}
+
+  /* ===== MOCKUP FRAME ===== */
+  .mock{border:1px solid var(--rule-strong);border-radius:10px;overflow:hidden;margin:22px 0 10px;box-shadow:0 6px 24px rgba(28,26,23,.07);background:var(--app-bg);}
+  .mock .bar{background:#2b2824;padding:9px 14px;display:flex;align-items:center;gap:12px;}
+  .mock .bar .dots{display:flex;gap:6px;}
+  .mock .bar .dot{width:10px;height:10px;border-radius:50%;background:#56514a;}
+  .mock .bar .addr{flex:1;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#a9a298;letter-spacing:.04em;}
+  .mock .appnav{display:flex;gap:2px;background:#efe9dd;border-bottom:1px solid var(--app-line);padding:0 10px;flex-wrap:wrap;}
+  .mock .appnav .nv{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.04em;padding:11px 13px;color:var(--ink-faint);border-bottom:2px solid transparent;}
+  .mock .appnav .nv.on{color:var(--app-teal);border-bottom-color:var(--app-teal);font-weight:600;background:var(--app-bg);}
+  .mock .appnav .nv.phase{color:var(--app-gold);}
+  .mock .screen{padding:22px 24px;font-family:'Newsreader',serif;color:var(--app-ink);}
+  .mock .stitle{font-family:'Fraunces',serif;font-weight:600;font-size:21px;margin:0 0 4px;color:var(--app-ink);}
+  .mock .ssub{font-size:14px;color:var(--ink-faint);margin:0 0 18px;}
+
+  /* app buttons & fields */
+  .abtn{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;font-weight:600;padding:9px 16px;border-radius:6px;border:1px solid var(--app-teal);background:var(--app-teal);color:#fff;}
+  .abtn.ghost{background:transparent;color:var(--app-teal);}
+  .abtn.gold{background:var(--app-gold);border-color:var(--app-gold);}
+  .abtn.disabled{background:#e6e0d3;border-color:#d8d0bf;color:#a39a8a;}
+  .afield{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--app-line);background:#fff;border-radius:6px;padding:9px 12px;margin:8px 0;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--ink-faint);}
+  .afield .browse{font-size:10.5px;color:var(--app-blue);border:1px solid var(--app-blue);padding:3px 9px;border-radius:4px;font-weight:600;}
+  .alabel{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin:14px 0 2px;}
+  .achk{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--app-ink);margin:8px 0;}
+  .achk .box{width:15px;height:15px;border:1.5px solid var(--app-teal);border-radius:3px;flex:0 0 auto;}
+  .achk .box.on{background:var(--app-teal);}
+
+  /* big choice cards (home) */
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 22px;}
+  .choice{border:1px solid var(--app-line);border-radius:10px;padding:22px;background:#fff;}
+  .choice.author{border-top:4px solid var(--app-gold);}
+  .choice.grade{border-top:4px solid var(--app-teal);}
+  .choice .ci{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;margin:0 0 8px;}
+  .choice.author .ci{color:var(--app-gold);}
+  .choice.grade .ci{color:var(--app-teal);}
+  .choice .ch{font-family:'Fraunces',serif;font-weight:600;font-size:20px;margin:0 0 6px;}
+  .choice .cd{font-size:14px;color:var(--ink-faint);margin:0 0 16px;line-height:1.5;}
+  .recent{border-top:1px solid var(--app-line);padding-top:14px;}
+  .recent .rh{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin:0 0 10px;}
+  .recent .row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px dotted var(--app-line);font-size:14px;}
+  .recent .row .st{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--app-teal);}
+  .recent .row .st.wait{color:var(--app-gold);}
+
+  /* summary bar */
+  .sumbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;}
+  .sumchip{font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:6px 11px;border-radius:6px;background:#fff;border:1px solid var(--app-line);color:var(--app-ink);}
+  .sumchip b{color:var(--app-teal);}
+  .sumchip.warn{background:var(--app-gold-soft);border-color:#e6d3a8;color:var(--app-gold);font-weight:600;}
+
+  /* validation table */
+  .vtable{width:100%;border-collapse:collapse;font-family:'Newsreader',serif;}
+  .vtable th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;padding:0 10px 8px;border-bottom:1.5px solid var(--app-ink);}
+  .vtable td{padding:12px 10px;border-bottom:1px solid var(--app-line);vertical-align:middle;}
+  .vrow.review td{background:var(--app-gold-soft);}
+  .scancrop{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#3a352d;background:repeating-linear-gradient(0deg,#fff,#fff 13px,#f3eee2 13px,#f3eee2 14px);border:1px dashed #c9bfa8;border-radius:4px;padding:8px 10px;display:inline-block;font-style:italic;}
+  .scancrop.cursive{transform:rotate(-1deg) skewX(-9deg);letter-spacing:.5px;}
+  .matchcell{font-size:14.5px;color:var(--app-ink);}
+  .matchcell .id{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-faint);display:block;margin-top:2px;}
+  .conf{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;padding:3px 8px;border-radius:4px;white-space:nowrap;}
+  .conf.high{background:var(--app-teal-soft);color:var(--app-teal);}
+  .conf.low{background:var(--app-rust-soft);color:var(--app-rust);}
+  .adrop{border:1px solid var(--app-blue);background:#fff;border-radius:6px;padding:7px 10px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--app-blue);display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:200px;}
+  .adrop .car{color:var(--app-blue);font-weight:700;}
+  .dropopen{margin-top:6px;border:1px solid var(--app-blue);border-radius:6px;background:#fff;overflow:hidden;font-family:'IBM Plex Mono',monospace;font-size:11.5px;}
+  .dropopen .grp{padding:5px 10px;background:var(--app-blue-soft);color:var(--app-blue);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;}
+  .dropopen .opt{padding:7px 10px;border-top:1px solid #eee;color:var(--app-ink);}
+  .dropopen .opt.pick{background:var(--app-teal-soft);}
+  .radioconfirm{display:flex;gap:14px;margin-top:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);}
+  .radioconfirm .r{display:flex;align-items:center;gap:6px;}
+  .radioconfirm .rb{width:13px;height:13px;border:1.5px solid var(--app-teal);border-radius:50%;}
+  .radioconfirm .rb.on{background:var(--app-teal);box-shadow:inset 0 0 0 2.5px #fff;}
+
+  /* review dashboard */
+  .revhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+  .stepper{display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--app-ink);}
+  .stepper .arrow{border:1px solid var(--app-line);border-radius:5px;padding:3px 9px;color:var(--app-teal);font-weight:700;}
+  .scorepill{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--app-teal);font-weight:600;}
+  .filters{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+  .filt{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.04em;padding:5px 11px;border-radius:5px;border:1px solid var(--app-line);color:var(--ink-faint);}
+  .filt.on{background:var(--app-ink);color:#fff;border-color:var(--app-ink);}
+  .filt.alert{color:var(--app-gold);border-color:#e6d3a8;font-weight:600;}
+  .qcard{border:1px solid var(--app-line);border-radius:8px;padding:14px 16px;margin:10px 0;background:#fff;}
+  .qcard.check{border-left:4px solid var(--app-gold);}
+  .qcard .qh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+  .qcard .qn{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;color:var(--ink-faint);letter-spacing:.08em;}
+  .vpill{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;padding:3px 9px;border-radius:4px;}
+  .vpill.right{background:var(--app-teal-soft);color:var(--app-teal);}
+  .vpill.wrong{background:var(--app-rust-soft);color:var(--app-rust);}
+  .vpill.check{background:var(--app-gold-soft);color:var(--app-gold);}
+  .vpill.partial{background:var(--app-blue-soft);color:var(--app-blue);}
+  .qbody{display:grid;grid-template-columns:140px 1fr;gap:14px;align-items:start;}
+  .qcrop{font-family:'IBM Plex Mono',monospace;font-size:11px;font-style:italic;color:#3a352d;background:repeating-linear-gradient(0deg,#fff,#fff 12px,#f3eee2 12px,#f3eee2 13px);border:1px dashed #c9bfa8;border-radius:4px;padding:10px;min-height:64px;}
+  .qfacts{font-size:14px;color:var(--app-ink);}
+  .qfacts .line{margin-bottom:4px;}
+  .qfacts .k{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);}
+  .qfeed{font-size:13.5px;color:var(--ink-soft);font-style:italic;margin-top:8px;line-height:1.45;}
+  .qoverride{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;}
+  .ovbtn{font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:5px 10px;border-radius:5px;border:1px solid var(--app-line);color:var(--app-teal);}
+  .ovbtn.gold{color:var(--app-gold);border-color:#e6d3a8;}
+
+  .capt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);letter-spacing:.04em;margin:6px 0 26px;text-align:center;font-style:normal;}
+
+  /* chunk map */
+  .map{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px;}
+  .map th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;padding:0 12px 9px;border-bottom:2px solid var(--ink);}
+  .map td{padding:11px 12px;border-bottom:1px solid var(--rule);vertical-align:top;}
+  .map .screen-c{font-family:'Fraunces',serif;font-weight:600;font-size:15.5px;}
+  .map .ch-c{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--blueprint);}
+
+  nav.toc{background:rgba(255,255,255,.46);border:1px solid var(--rule-strong);border-radius:8px;padding:22px 26px;margin:40px 0 8px;}
+  nav.toc .th{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin:0 0 14px;}
+  nav.toc ol{list-style:none;padding:0;margin:0;columns:2;column-gap:36px;}
+  nav.toc li{margin-bottom:9px;break-inside:avoid;font-size:14.5px;}
+  nav.toc li a{text-decoration:none;color:var(--ink-soft);}
+  nav.toc li a:hover{color:var(--rust);}
+
+  footer{margin-top:80px;padding-top:24px;border-top:2px solid var(--ink);font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-faint);letter-spacing:.04em;}
+  @keyframes rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  @media(max-width:760px){
+    body{font-size:17px;}
+    .choices{grid-template-columns:1fr;}
+    .flowstage{margin-right:0;} .flowstage:not(:last-child)::after{display:none;}
+    .qbody{grid-template-columns:1fr;}
+    .vtable, .vtable thead, .vtable tbody, .vtable th, .vtable td, .vtable tr{display:block;}
+    .vtable th{display:none;}
+    .vtable td{border-bottom:0;}
+    .vrow{border-bottom:1px solid var(--app-line);padding:8px 0;}
+    nav.toc ol{columns:1;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Interface &amp; Interaction Spec &middot; Companion to the Roadmap</p>
+    <h1>What the screens <em>actually look like</em></h1>
+    <p class="lede">The roadmap says what to build and how to test it. This document says what the human-facing screens look like and how they behave — the detail an agent can't guess and a test can't verify. Mockups are representative, not pixel-final; the behaviour beneath each is the spec.</p>
+    <div class="meta-row">
+      <span><b>Complements</b> the master roadmap and design plan</span>
+      <span><b>Covers</b> the four screens the user touches</span>
+      <span><b>Date</b> 6 June 2026</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <p class="th">Contents</p>
+    <ol>
+      <li><a href="#why">01 &nbsp;Why this document, and what it doesn't cover</a></li>
+      <li><a href="#twophase">02 &nbsp;The two-phase model</a></li>
+      <li><a href="#home">03 &nbsp;Screen — Home / project setup</a></li>
+      <li><a href="#generate">04 &nbsp;Screen — Generate the formatted paper</a></li>
+      <li><a href="#validation">05 &nbsp;Screen — The validation step</a></li>
+      <li><a href="#review">06 &nbsp;Screen — The review dashboard</a></li>
+      <li><a href="#integrity">07 &nbsp;The pre-present integrity check</a></li>
+      <li><a href="#building">08 &nbsp;Building &amp; testing notes</a></li>
+      <li><a href="#chunkmap">09 &nbsp;How the screens map to chunks</a></li>
+    </ol>
+  </nav>
+
+  <!-- 01 WHY -->
+  <section id="why">
+    <h2><span class="num">01</span> Why this document, and what it doesn't cover</h2>
+    <hr class="lead-rule">
+    <p>The roadmap chunks are the right level of detail for the algorithmic work — manifest ingestion, key construction, grading, integrity checks, OCR logic. For those, an agent builds well from a goal plus tests, and adding more prose risks locking in decisions before they're seen working.</p>
+    <p>The human-facing screens are different. "Web UI with folder pickers and gate pages" is not enough for an agent to build the validation step the way it needs to be. These screens are where specific opinions live and where "correct" is a matter of judgment, not a passing test. So this document specs them in detail and mocks them up. It deliberately does not re-spec the algorithms.</p>
+    <div class="callout note">
+      <span class="ctag">How to read the mockups</span>
+      <p>Each mockup shows layout and the important states. The bulleted spec beneath each is the binding part — it describes behaviour the mockup can only hint at. Where the two seem to differ, the spec wins. Colours carry meaning (teal for confirmed/correct, gold for needs-attention, rust for incorrect) and there are no decorative icons anywhere, per the standing no-symbols rule.</p>
+    </div>
+  </section>
+
+  <!-- 02 TWO PHASE -->
+  <section id="twophase">
+    <h2><span class="num">02</span> The two-phase model</h2>
+    <hr class="lead-rule">
+    <p>The user does two distinct jobs, separated in time by weeks. The interface is organised around that split.</p>
+    <p><span class="phasetag author">Author</span> happens once, before the exam. The instructor formats the paper and ratifies the key. <span class="phasetag grade">Grade</span> happens later, after the exam, when the scanned submissions come back. The two phases share a project but are entered separately from the home screen.</p>
+    <div class="flowmap">
+      <div class="flowstage"><p class="fp">Author &middot; once</p><p class="ft">Generate paper</p><p class="fd">Format the paper, add fiducials and numbers, generate and ratify the key.</p></div>
+      <div class="flowstage"><p class="fp">Grade &middot; step 1</p><p class="ft">Validate</p><p class="fd">Match scanned papers to the roster. Confirm identities. Catch missing or malformed papers.</p></div>
+      <div class="flowstage"><p class="fp">Grade &middot; step 2</p><p class="ft">Grade</p><p class="fd">Extract the digest per question, grade against the key, reason for verdicts and feedback.</p></div>
+      <div class="flowstage"><p class="fp">Grade &middot; step 3</p><p class="ft">Review</p><p class="fd">Check the flagged answers, override where needed, export the student dashboards.</p></div>
+    </div>
+    <p>The weeks-long gap between Author and Grade is why they are separate entry points rather than one long wizard. You'll often come back to a project in the Grade phase having last touched it in the Author phase a month earlier.</p>
+  </section>
+
+  <!-- 03 HOME -->
+  <section id="home">
+    <h2><span class="num">03</span> Screen — Home / project setup</h2>
+    <hr class="lead-rule">
+    <p>The first thing the user sees when the app starts. Two clear entry points for the two phases, and a list of existing projects to resume.</p>
+    <div class="mock">
+      <div class="bar"><div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="addr">autograder &middot; localhost:5000</div></div>
+      <div class="appnav"><span class="nv on">Home</span><span class="nv">Projects</span><span class="nv">Settings</span></div>
+      <div class="screen">
+        <p class="stitle">AutoGrader v3</p>
+        <p class="ssub">Choose what you want to do, or open a recent project below.</p>
+        <div class="choices">
+          <div class="choice author">
+            <p class="ci">Author &middot; before the exam</p>
+            <p class="ch">Prepare an exam</p>
+            <p class="cd">Format a paper for reliable grading, then generate and ratify the answer key.</p>
+            <span class="abtn gold">Start preparing</span>
+          </div>
+          <div class="choice grade">
+            <p class="ci">Grade &middot; after the exam</p>
+            <p class="ch">Grade submissions</p>
+            <p class="cd">Match scanned papers to your roster, grade them, review and export.</p>
+            <span class="abtn">Start grading</span>
+          </div>
+        </div>
+        <div class="recent">
+          <p class="rh">Recent projects</p>
+          <div class="row"><span>AVF2 CA2 &middot; 2026</span><span class="st">Graded &middot; 58 students</span></div>
+          <div class="row"><span>Elec Comms CA1 &middot; 2026</span><span class="st wait">Key ratified &middot; awaiting scans</span></div>
+          <div class="row"><span>DO-254 CA2 &middot; 2026</span><span class="st wait">Paper formatted &middot; key pending</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="capt">Mockup — home screen</p>
+    <ul class="spec">
+      <li><b>Two entry points, not a single wizard.</b> Author and Grade are separate because they happen weeks apart. Either can be the first thing a user does in a session.</li>
+      <li><b>A project bundles both phases.</b> "AVF2 CA2 2026" is one project that moves through formatted, key-ratified, awaiting-scans, graded. The recent list shows each project's current state plainly.</li>
+      <li><b>State labels are honest about where a project is.</b> "Key ratified, awaiting scans" tells the user the next action is to come back after the exam. No guessing.</li>
+      <li><b>Settings holds the API key and defaults</b> — entered once, stored locally (see the design plan's deployment notes). Not on this screen, but reachable from the nav.</li>
+    </ul>
+  </section>
+
+  <!-- 04 GENERATE -->
+  <section id="generate">
+    <h2><span class="num">04</span> Screen — Generate the formatted paper</h2>
+    <hr class="lead-rule">
+    <p>The Author phase. The user points at the paper they wrote and the solutions if they have them, chooses where the output goes, and generates the formatted version. Two actions: check what's missing, or generate the augmented paper.</p>
+    <div class="mock">
+      <div class="bar"><div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="addr">autograder &middot; localhost:5000/author</div></div>
+      <div class="appnav"><span class="nv">Home</span><span class="nv on phase">Generate paper</span><span class="nv">Ratify key</span></div>
+      <div class="screen">
+        <p class="stitle">Generate formatted exam paper</p>
+        <p class="ssub">Bring the paper you wrote up to the format standard without changing its content.</p>
+        <p class="alabel">Source paper (Word or PDF)</p>
+        <div class="afield"><span>~/exams/avf2_ca2_draft.docx</span><span class="browse">Browse</span></div>
+        <p class="alabel">Solutions (optional)</p>
+        <div class="afield"><span>~/exams/avf2_ca2_solutions.docx</span><span class="browse">Browse</span></div>
+        <p class="alabel">Output folder</p>
+        <div class="afield"><span>~/exams/avf2_ca2_formatted/</span><span class="browse">Browse</span></div>
+        <div class="achk"><span class="box on"></span> Add corner fiducials for scan alignment</div>
+        <div class="achk"><span class="box on"></span> Number the boxes, section-aware (1.1, 1.2, 2.1 ...)</div>
+        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+          <span class="abtn ghost">Check formatting only</span>
+          <span class="abtn gold">Generate formatted paper</span>
+        </div>
+      </div>
+    </div>
+    <p class="capt">Mockup — generate paper</p>
+    <ul class="spec">
+      <li><b>Two buttons, two modes.</b> Check formatting only reads the paper and reports what's missing against the standard, changing nothing. Generate produces the augmented paper for the user to review and print. (v3.0 ships check mode; auto-augment is the later mode, per the roadmap.)</li>
+      <li><b>Augment, don't reformat.</b> The output stays true to the instructor's original layout and content; it only adds boxes, numbers, and fiducials. The user always reviews the output before using it.</li>
+      <li><b>Solutions are optional here.</b> If supplied, they feed key construction on the next page. If not, the key is generated from the paper and ratified by the user.</li>
+      <li><b>Generate writes to the chosen output folder</b> and the user comes back weeks later, in the Grade phase, pointing at where the scans landed.</li>
+    </ul>
+  </section>
+
+  <!-- 05 VALIDATION -->
+  <section id="validation">
+    <h2><span class="num">05</span> Screen — The validation step</h2>
+    <hr class="lead-rule">
+    <p class="sub">The most detailed screen, and the one you spec'd most fully. It runs after scans are loaded and before any grading, and it is where the privacy-preserving identity matching becomes a human-checked decision.</p>
+    <p>The screen has two parts: a summary bar that catches gross problems at a glance, and a per-paper table where each scanned identity is matched to a roster entry and confirmed.</p>
+    <div class="mock">
+      <div class="bar"><div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="addr">autograder &middot; localhost:5000/grade/validate</div></div>
+      <div class="appnav"><span class="nv">Home</span><span class="nv on">Validate</span><span class="nv">Grade</span><span class="nv">Review</span><span class="nv">Export</span></div>
+      <div class="screen">
+        <p class="stitle">Validate submissions against the roster</p>
+        <p class="ssub">Confirm every paper is matched to the right student before grading. Nothing is sent to the cloud from this screen.</p>
+        <div class="sumbar">
+          <span class="sumchip">Roster: <b>60</b> students</span>
+          <span class="sumchip">Found: <b>58</b> papers</span>
+          <span class="sumchip">Auto-matched: <b>54</b></span>
+          <span class="sumchip warn">Need review: 4</span>
+          <span class="sumchip warn">2 papers missing</span>
+          <span class="sumchip warn">1 paper has 6 pages, expected 7</span>
+        </div>
+        <table class="vtable">
+          <thead><tr><th style="width:30%">Scanned (local OCR)</th><th style="width:34%">Matched to roster</th><th style="width:14%">Confidence</th><th style="width:22%">Action</th></tr></thead>
+          <tbody>
+            <tr class="vrow">
+              <td><span class="scancrop">John Murphy &middot; c00012345</span></td>
+              <td class="matchcell">John Murphy<span class="id">c00012345</span></td>
+              <td><span class="conf high">High</span></td>
+              <td><span class="abtn ghost" style="font-size:10.5px;padding:5px 10px;">Confirmed &middot; change</span></td>
+            </tr>
+            <tr class="vrow review">
+              <td><span class="scancrop cursive">A&middot;Br&middot;e &middot; c000?2?81</span></td>
+              <td class="matchcell">
+                <div class="adrop"><span>Select student</span><span class="car">v</span></div>
+                <div class="dropopen">
+                  <div class="grp">Likely (top matches)</div>
+                  <div class="opt pick">Aoife Byrne &middot; c00012281</div>
+                  <div class="opt">Aoife Brennan &middot; c00012218</div>
+                  <div class="opt">Adam Burke &middot; c00012811</div>
+                  <div class="grp">All students (A&ndash;Z)</div>
+                  <div class="opt">Aaron Ahern &middot; c00012003</div>
+                  <div class="opt">Aoife Byrne &middot; c00012281</div>
+                </div>
+                <div class="radioconfirm">
+                  <span class="r"><span class="rb"></span> Keep suggested</span>
+                  <span class="r"><span class="rb on"></span> Change to selected</span>
+                </div>
+              </td>
+              <td><span class="conf low">Needs review</span></td>
+              <td><span class="abtn" style="font-size:10.5px;padding:5px 10px;">Apply this row</span></td>
+            </tr>
+            <tr class="vrow">
+              <td><span class="scancrop">Sarah O'Neill &middot; c00012390</span></td>
+              <td class="matchcell">Sarah O'Neill<span class="id">c00012390</span></td>
+              <td><span class="conf high">High</span></td>
+              <td><span class="abtn ghost" style="font-size:10.5px;padding:5px 10px;">Confirmed &middot; change</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--app-gold);font-weight:600;">4 rows still need confirming before you can continue</span>
+          <span class="abtn disabled">Apply all and continue to grading</span>
+        </div>
+      </div>
+    </div>
+    <p class="capt">Mockup — validation step, with one high-confidence row, one row under review with the dropdown open</p>
+    <h3>The summary bar</h3>
+    <ul class="spec">
+      <li><b>Counts that catch gross problems instantly.</b> Roster size versus papers found, how many auto-matched, how many need review. If 60 students and only 58 papers, the user sees "2 missing" immediately.</li>
+      <li><b>Page-count check.</b> Each paper should have the expected number of pages from the manifest. A paper with the wrong count is flagged here — it usually means a scan fault (a page missed or doubled).</li>
+      <li><b>Gold chips for anything needing attention</b>, plain chips for the healthy counts. The eye goes to the gold.</li>
+    </ul>
+    <h3>The per-paper table</h3>
+    <ul class="spec">
+      <li><b>Left column is the scanned identity</b> — a small image crop of the handwritten name and number, read locally by OCR. This is the source of truth the user eyeballs; the crop is shown so the user verifies against the actual ink, not against a possibly-wrong transcription.</li>
+      <li><b>Right column is the roster match.</b> For high-confidence rows it shows the matched name and number directly. For low-confidence rows it shows a dropdown to pick the correct student.</li>
+      <li><b>Confidence is explicit.</b> High-confidence rows (unique student-number match) are pre-matched and labelled. Low-confidence rows are labelled "Needs review" and the whole row is tinted gold.</li>
+      <li><b>The dropdown is ordered, not alphabetical-only.</b> Top group: the three or four most likely candidates the matcher suggests. Below: every student A to Z. The likely group saves scrolling in the common case; the full list guarantees the right student is always reachable.</li>
+      <li><b>Mis-selection guard.</b> Changing a match is a deliberate two-step: pick from the dropdown, then choose "Change to selected" on the radio before it takes. A stray scroll on the dropdown doesn't silently rebind a paper. High-confidence rows default to "keep"; the user actively opts into a change.</li>
+      <li><b>The hard invariant from the design plan holds here.</b> A paper is bound only on a unique full-number match or an explicit human confirmation. Near-duplicate numbers count as "needs review", never as an auto-match.</li>
+    </ul>
+    <h3>Continue gate</h3>
+    <ul class="spec">
+      <li><b>Cannot continue while rows are unconfirmed.</b> The "Apply all and continue" button is disabled until every needs-review row has been resolved. The count of outstanding rows is shown next to it.</li>
+      <li><b>Missing papers are acknowledged, not silently dropped.</b> If two students have no paper, the user confirms they're genuinely absent (or goes back to find the missing scans) before continuing. The class summary later reflects this honestly.</li>
+      <li><b>Everything on this screen is local.</b> The crops, the OCR reads, the roster, the matching — none of it goes to the cloud. The screen header says so, because it's a property worth making visible.</li>
+    </ul>
+  </section>
+
+  <!-- 06 REVIEW -->
+  <section id="review">
+    <h2><span class="num">06</span> Screen — The review dashboard</h2>
+    <hr class="lead-rule">
+    <p>After grading runs, the user reviews the results. This is where the correct, incorrect, and to-check verdicts are shown per student, and where the user overrides anything the system got wrong. Because corrections must persist, this lives inside the app and writes back to the JSON state — it is not a static file.</p>
+    <div class="mock">
+      <div class="bar"><div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="addr">autograder &middot; localhost:5000/grade/review</div></div>
+      <div class="appnav"><span class="nv">Home</span><span class="nv">Validate</span><span class="nv">Grade</span><span class="nv on">Review</span><span class="nv">Export</span></div>
+      <div class="screen">
+        <div class="revhead">
+          <div class="stepper"><span class="arrow">&lsaquo;</span> Student 03 of 58 <span class="arrow">&rsaquo;</span></div>
+          <span class="scorepill">Score 24.5 / 30 &middot; 18 right &middot; 1 partial &middot; 1 to check</span>
+        </div>
+        <div class="filters">
+          <span class="filt on">All</span>
+          <span class="filt alert">To check (1)</span>
+          <span class="filt">Incorrect</span>
+          <span class="filt">Partial</span>
+        </div>
+        <div class="qcard check">
+          <div class="qh"><span class="qn">Q18</span><span class="vpill check">To check</span></div>
+          <div class="qbody">
+            <div class="qcrop">two options<br>circled<br>(B and C)</div>
+            <div class="qfacts">
+              <div class="line"><span class="k">Student</span> &nbsp;ambiguous &mdash; B and C both marked</div>
+              <div class="line"><span class="k">Correct</span> &nbsp;C</div>
+              <div class="qfeed">The student circled two options. The committed answer can't be determined automatically. Confirm which one to score.</div>
+              <div class="qoverride"><span class="ovbtn">Mark as B</span><span class="ovbtn gold">Mark as C</span><span class="ovbtn">Mark blank</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="qcard">
+          <div class="qh"><span class="qn">Q12</span><span class="vpill wrong">Incorrect</span></div>
+          <div class="qbody">
+            <div class="qcrop">V1 = 2V<br>I = 2.1 mA</div>
+            <div class="qfacts">
+              <div class="line"><span class="k">Student</span> &nbsp;2.1 mA</div>
+              <div class="line"><span class="k">Correct</span> &nbsp;2.5 mA</div>
+              <div class="qfeed">Used V1 = 2 V from the question text; the diagram implies 2.5 V, giving 2.5 mA. Method correct, input value misread.</div>
+              <div class="qoverride"><span class="ovbtn">Mark correct</span><span class="ovbtn">Award partial</span><span class="ovbtn">Edit value</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="qcard">
+          <div class="qh"><span class="qn">Q7</span><span class="vpill right">Correct</span></div>
+          <div class="qbody">
+            <div class="qcrop">35.4 mA</div>
+            <div class="qfacts">
+              <div class="line"><span class="k">Student</span> &nbsp;35.4 mA</div>
+              <div class="line"><span class="k">Correct</span> &nbsp;35.4 mA</div>
+              <div class="qoverride"><span class="ovbtn">Mark incorrect</span><span class="ovbtn">Edit value</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="capt">Mockup — review dashboard, filtered view showing a to-check, an incorrect, and a correct question</p>
+    <ul class="spec">
+      <li><b>To-check first.</b> The verdicts are correct, incorrect, partial, and to-check. To-check is the one demanding attention — an ambiguous read, a low-confidence extraction, a judge-flagged case. It's tinted gold and surfaced by the filter, so the user can jump straight to the handful that matter rather than scrolling all 20.</li>
+      <li><b>Each card shows the evidence.</b> The question crop, the extracted student value, the correct value, and the feedback the reasoning pass produced. The user can see at a glance whether the verdict is right.</li>
+      <li><b>Override is one click, and it persists.</b> Mark correct, mark incorrect, award partial, edit the value, mark blank — the options depend on the current verdict. The change writes back to the student's JSON immediately and the score updates. This is why review lives in the app, not in a static HTML file.</li>
+      <li><b>Feedback is shown and editable.</b> The "where it went wrong" text from the reasoning pass appears under incorrect and partial answers. In v3.1, when personalised feedback ships, the user can edit it here before it reaches the student.</li>
+      <li><b>Per-student navigation.</b> Step through students with the arrows; the filters apply within a student. A class-level view (all students' to-check items in one list) is a reasonable later addition but not required for v3.0.</li>
+      <li><b>Export is separate.</b> Once reviewed, Export produces the self-contained, read-only student dashboards — the shareable, archivable artefacts. Those stay static by design; the interactive editing happens only here in the app.</li>
+    </ul>
+  </section>
+
+  <!-- 07 INTEGRITY -->
+  <section id="integrity">
+    <h2><span class="num">07</span> The pre-present integrity check</h2>
+    <hr class="lead-rule">
+    <p>You raised the idea of reasoning over the constructed dashboards to catch anything missing before they're presented — a missing question, a duplicate, a truncated answer. The check is right to want; the mechanism should stay deterministic, as we settled earlier.</p>
+    <div class="callout rec">
+      <span class="ctag">Deterministic, against the manifest</span>
+      <p>"All questions present, exactly once, in order; no blank where a blank isn't expected; marks sum to the totals; every paper bound to a student" are set-membership and arithmetic checks against the manifest. They are free, exact, and cannot hallucinate. Running this as a reasoning or vision pass over the HTML would be slower, costlier, and less reliable for these particular checks. Reserve reasoning for a genuinely visual question a manifest can't settle, such as whether a box was truncated by the scan edge, and only when something is already flagged.</p>
+    </div>
+    <p>Where it sits in the flow: the integrity check runs after grading and before the review screen renders. Anything it flags appears in the review screen's to-check filter alongside the answer-level flags, so the user has one place to resolve everything that needs attention.</p>
+  </section>
+
+  <!-- 08 BUILDING -->
+  <section id="building">
+    <h2><span class="num">08</span> Building &amp; testing notes</h2>
+    <hr class="lead-rule">
+    <h3>Testing on unformatted papers</h3>
+    <p>During the build, the test papers are old CAs that don't follow the new format — no fiducials, possibly no numbered boxes. This has a real consequence: template registration can't be exercised yet, so the blind-detection fallback (v2's, copied in) is the primary path during development. Build the fallback to be solid first; treat registration as the path that gets validated later, when a real formatted exam exists. The build should not block on "I can't test registration against a formatted paper" — it's expected, and the fallback is what's under test for now.</p>
+    <h3>Interactive review versus static export</h3>
+    <p>Two forms of the per-student result, with two purposes. The interactive review lives in the app and writes corrections back to the JSON state. The export is a self-contained, read-only HTML dashboard for sharing and the record. Don't try to make the static export editable — corrections that don't persist are worse than no corrections. Editing happens in the app; the export is a snapshot taken after review.</p>
+    <h3>The extract-then-reason path on this screen's data</h3>
+    <p>The review dashboard displays the output of the architecture's core loop: the vision model produced a rich digest per question once, and the reasoning pass worked over that digest to produce the verdict and the feedback shown on each card. Nothing on the review screen re-reads an image. Overrides edit the verdict and score directly; they don't trigger a re-extraction unless the user explicitly edits the extracted value, in which case only the deterministic comparison re-runs (still no image).</p>
+  </section>
+
+  <!-- 09 CHUNK MAP -->
+  <section id="chunkmap">
+    <h2><span class="num">09</span> How the screens map to chunks</h2>
+    <hr class="lead-rule">
+    <p>This document doesn't add chunks; it details the UI that several existing chunks build. When the agent reaches a UI chunk, it reads the relevant screen here.</p>
+    <table class="map">
+      <thead><tr><th style="width:34%">Screen</th><th style="width:30%">Built by chunk(s)</th><th style="width:36%">Note</th></tr></thead>
+      <tbody>
+        <tr><td class="screen-c">Home / project setup</td><td class="ch-c">09 (web UI L1)</td><td>Entry points and project state list.</td></tr>
+        <tr><td class="screen-c">Generate paper</td><td class="ch-c">10 (formatter) + 09 (page)</td><td>Check mode in v3.0; auto-augment later.</td></tr>
+        <tr><td class="screen-c">Validation step</td><td class="ch-c">04 (identity logic) + 09 (page)</td><td>Logic in 04; the table, dropdown, and guards in 09.</td></tr>
+        <tr><td class="screen-c">Review dashboard</td><td class="ch-c">08 (report design) + 09 (interactive write-back)</td><td>Static export from 08; interactive editing from 09.</td></tr>
+        <tr><td class="screen-c">Integrity check</td><td class="ch-c">07 (deterministic QA)</td><td>Feeds the review screen's to-check filter.</td></tr>
+        <tr><td class="screen-c">Chat sidebar</td><td class="ch-c">11 (web UI L2, v3.0.x)</td><td>Added to every screen once it ships.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout note">
+      <span class="ctag">One small scope addition to flag</span>
+      <p>Interactive corrections writing back to JSON state is a real capability on top of v2's corrections-file workflow. It belongs in Chunk 09. v2's corrections file and edit scripts stay as the underlying mechanism; the review screen is a friendlier surface over the same state. Worth a line in Chunk 09's contract when you brief it: "the review page writes verdict and value overrides back to the per-student JSON, reusing the v2 correction logic underneath."</p>
+    </div>
+  </section>
+
+  <footer>
+    AutoGrader v3 &mdash; Interface &amp; Interaction Spec &nbsp;/&nbsp; companion to the roadmap &nbsp;/&nbsp; mockups representative, behaviour beneath each is the spec
+  </footer>
+
+</div>
+</body>
+</html>

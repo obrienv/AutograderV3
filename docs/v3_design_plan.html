@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoGrader v3 — Design Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f6f2ea; --paper-2:#efe9dd;
+    --ink:#1c1a17; --ink-soft:#46413a; --ink-faint:#7a7368;
+    --rule:#d9d0bf; --rule-strong:#c3b8a2;
+    --blueprint:#1f3d57; --ochre:#a8731f; --teal:#2f6b5e; --rust:#9c3d28;
+    --new-bg:#e6efe9; --new-ink:#2f6b5e;
+    --enh-bg:#eef0f4; --enh-ink:#2f5876;
+    --redesign-bg:#f3ecdc; --redesign-ink:#a8731f;
+    --unch-bg:#ece7dc; --unch-ink:#7a7368;
+    --risk-bg:#f4e4df; --risk-ink:#9c3d28;
+    --maxw:920px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--paper);
+    background-image:radial-gradient(circle at 1px 1px, rgba(28,26,23,0.035) 1px, transparent 0);
+    background-size:22px 22px;
+    color:var(--ink);font-family:'Newsreader',Georgia,serif;font-size:18px;line-height:1.62;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px 120px;}
+  header.masthead{padding:74px 0 36px;border-bottom:2px solid var(--ink);margin-bottom:8px;animation:rise .7s ease both;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--blueprint);font-weight:600;margin:0 0 18px;}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(40px,7vw,72px);line-height:1.02;letter-spacing:-.02em;margin:0 0 14px;}
+  h1 .v3{color:var(--rust);font-style:italic;font-weight:500;}
+  .lede{font-size:clamp(19px,2.4vw,23px);color:var(--ink-soft);max-width:42em;margin:0;}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:30px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--ink-faint);letter-spacing:.04em;}
+  .meta-row b{color:var(--ink-soft);font-weight:600;}
+
+  section{padding-top:54px;animation:rise .7s ease both;}
+  h2{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(25px,3.5vw,35px);letter-spacing:-.015em;line-height:1.08;margin:0 0 6px;}
+  h2 .num{font-family:'IBM Plex Mono',monospace;font-size:.48em;color:var(--blueprint);font-weight:600;vertical-align:.35em;margin-right:.7em;letter-spacing:.05em;}
+  h3{font-family:'Fraunces',serif;font-weight:600;font-size:21px;margin:32px 0 4px;letter-spacing:-.01em;}
+  .sub{color:var(--ink-faint);font-style:italic;margin:0 0 22px;font-size:17px;}
+  p{margin:0 0 18px;} strong{font-weight:600;color:var(--ink);} em{font-style:italic;}
+  a{color:var(--blueprint);text-underline-offset:2px;}
+  .lead-rule{height:2px;background:var(--rule-strong);border:0;margin:0 0 28px;width:64px;}
+  code{font-family:'IBM Plex Mono',monospace;font-size:.85em;background:var(--paper-2);padding:1px 6px;border-radius:3px;border:1px solid var(--rule);}
+
+  .part{margin-top:84px;padding:30px 0 6px;border-top:3px solid var(--ink);animation:rise .7s ease both;}
+  .part .pk{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--rust);font-weight:600;margin:0 0 8px;}
+  .part h2{margin-bottom:8px;}
+  .part .pblurb{font-size:18px;color:var(--ink-soft);margin:0;max-width:44em;}
+
+  .callout{border-left:3px solid var(--ink);background:rgba(255,255,255,.5);padding:18px 22px;margin:24px 0;border-radius:0 6px 6px 0;}
+  .callout .tag{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;display:block;margin-bottom:8px;}
+  .callout p:last-child{margin-bottom:0;}
+  .callout.risk{border-color:var(--rust);background:var(--risk-bg);} .callout.risk .tag{color:var(--rust);}
+  .callout.rec{border-color:var(--teal);background:var(--new-bg);} .callout.rec .tag{color:var(--teal);}
+  .callout.note{border-color:var(--blueprint);background:var(--enh-bg);} .callout.note .tag{color:var(--blueprint);}
+
+  .ct{font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:4px;white-space:nowrap;display:inline-block;line-height:1.3;}
+  .ct.new{background:var(--new-bg);color:var(--new-ink);}
+  .ct.enh{background:var(--enh-bg);color:var(--enh-ink);}
+  .ct.redesign{background:var(--redesign-bg);color:var(--redesign-ink);}
+  .ct.unch{background:var(--unch-bg);color:var(--unch-ink);}
+  .ct.risk{background:var(--risk-bg);color:var(--risk-ink);}
+
+  .difftable{width:100%;border-collapse:collapse;margin:24px 0;font-size:15.5px;line-height:1.45;}
+  .difftable th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;padding:0 14px 10px;border-bottom:2px solid var(--ink);vertical-align:bottom;}
+  .difftable td{padding:14px;border-bottom:1px solid var(--rule);vertical-align:top;}
+  .difftable tr:hover td{background:rgba(255,255,255,.45);}
+  .difftable .cap{font-weight:600;font-family:'Fraunces',serif;font-size:16.5px;}
+  .difftable .v2col{color:var(--ink-faint);} .difftable .v3col{color:var(--ink-soft);}
+
+  ul.clean{padding-left:1.1em;margin:0 0 18px;} ul.clean li{margin-bottom:9px;padding-left:4px;}
+
+  .tier{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0;}
+  .tcard{border:1px solid var(--rule-strong);border-radius:8px;padding:20px 22px;background:rgba(255,255,255,.42);}
+  .tcard h4{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 8px;font-weight:600;}
+  .tcard.t1 h4{color:var(--teal);} .tcard.t2 h4{color:var(--ochre);}
+  .tcard .scope{font-family:'Fraunces',serif;font-weight:600;font-size:15px;margin:0 0 10px;}
+  .tcard.t1 .scope{color:var(--teal);} .tcard.t2 .scope{color:var(--ochre);}
+  .tcard p{font-size:14.5px;color:var(--ink-soft);margin:0;line-height:1.5;}
+
+  .v2flow{display:flex;gap:0;margin:24px 0 6px;align-items:stretch;flex-wrap:wrap;}
+  .v2step{flex:1;min-width:190px;border:1px solid var(--rule-strong);border-radius:8px;padding:15px 17px;background:rgba(255,255,255,.45);position:relative;margin:0 18px 28px 0;}
+  .v2step:last-child{margin-right:0;}
+  .v2step:not(:last-child)::after{content:"";position:absolute;right:-13px;top:50%;width:10px;height:10px;border-top:2px solid var(--blueprint);border-right:2px solid var(--blueprint);transform:translateY(-50%) rotate(45deg);}
+  .v2step .sn{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--blueprint);margin:0 0 6px;}
+  .v2step .st{font-family:'Fraunces',serif;font-weight:600;font-size:16px;margin:0 0 6px;}
+  .v2step .sd{font-size:13.5px;color:var(--ink-soft);margin:0;line-height:1.45;}
+  .v2step .blind{display:inline-block;margin-top:8px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);font-weight:600;}
+  .v2step .aware{color:var(--rust);}
+
+  .band{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--rust);margin:26px 0 2px;}
+  .phase{position:relative;display:flex;gap:18px;padding:16px 0;border-top:1px solid var(--rule);}
+  .phase:last-child{border-bottom:1px solid var(--rule);}
+  .phase .pid{flex:0 0 52px;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;color:var(--blueprint);padding-top:3px;letter-spacing:.04em;}
+  .phase .pbody{flex:1;}
+  .phase .pname{font-family:'Fraunces',serif;font-weight:600;font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+  .phase .pdesc{font-size:15px;color:var(--ink-soft);margin:0;line-height:1.48;}
+  .gate{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--rust);border:1px solid var(--rust);padding:2px 7px;border-radius:4px;font-weight:600;}
+
+  ol.fancy{list-style:none;counter-reset:d;padding:0;margin:24px 0;}
+  ol.fancy>li{counter-increment:d;position:relative;padding:16px 0 16px 54px;border-bottom:1px solid var(--rule);}
+  ol.fancy>li:first-child{border-top:1px solid var(--rule);}
+  ol.fancy>li::before{content:counter(d,decimal-leading-zero);position:absolute;left:0;top:16px;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;color:var(--blueprint);}
+  ol.fancy>li b{font-family:'Fraunces',serif;font-weight:600;}
+  .dq{font-family:'Fraunces',serif;font-weight:600;font-size:18px;margin:0 0 4px;}
+  .dr{font-size:15px;color:var(--ink-soft);margin:0;} .dr b{color:var(--teal);}
+
+  .costgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0;}
+  .costcard{border:1px solid var(--rule-strong);border-radius:8px;padding:20px 22px;background:rgba(255,255,255,.4);}
+  .costcard .ch{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin:0 0 12px;}
+  .costcard .cline{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;padding:6px 0;border-bottom:1px dotted var(--rule);}
+  .costcard .cline:last-child{border-bottom:0;}
+  .costcard .cval{font-family:'IBM Plex Mono',monospace;color:var(--ink-soft);}
+
+  nav.toc{background:rgba(255,255,255,.46);border:1px solid var(--rule-strong);border-radius:8px;padding:22px 26px;margin:40px 0 8px;}
+  nav.toc .th{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin:0 0 14px;}
+  nav.toc ol{list-style:none;padding:0;margin:0;columns:2;column-gap:36px;}
+  nav.toc li{margin-bottom:9px;break-inside:avoid;font-size:14.5px;}
+  nav.toc li a{text-decoration:none;color:var(--ink-soft);}
+  nav.toc li a:hover{color:var(--rust);}
+  nav.toc .grp{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--rust);font-weight:600;margin:4px 0 8px;break-inside:avoid;}
+
+  footer{margin-top:80px;padding-top:24px;border-top:2px solid var(--ink);font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-faint);letter-spacing:.04em;}
+  @keyframes rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  @media(max-width:680px){
+    body{font-size:17px;}
+    .costgrid,.tier{grid-template-columns:1fr;}
+    nav.toc ol{columns:1;}
+    .difftable{font-size:14px;} .difftable td,.difftable th{padding:10px 8px;}
+    .v2step{margin-right:0;} .v2step:not(:last-child)::after{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Build Planning Document &middot; Revision 2</p>
+    <h1>AutoGrader <span class="v3">v3</span></h1>
+    <p class="lede">A general-purpose grader. The digital exam paper tells the system what the exam is, what the answers are, and where to look on the scans. Identity stays on your machine. You ratify the key before anyone is graded.</p>
+    <div class="meta-row">
+      <span><b>Baseline</b> AutoGrader v2 (built, run on 60+ papers)</span>
+      <span><b>This revision</b> folds in three feedback rounds</span>
+      <span><b>Date</b> 28 May 2026</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <p class="th">Contents</p>
+    <ol>
+      <li><a href="#shift">01 &nbsp;The shift in one paragraph</a></li>
+      <li><a href="#spine">02 &nbsp;What v3 inherits unchanged</a></li>
+      <li><a href="#diff">03 &nbsp;The v2 to v3 diff</a></li>
+      <li class="grp">Part A &middot; Authoring time</li>
+      <li><a href="#standard">04 &nbsp;The exam-format standard</a></li>
+      <li><a href="#formatter">05 &nbsp;The formatting step</a></li>
+      <li class="grp">Part B &middot; Understanding the exam</li>
+      <li><a href="#manifest">06 &nbsp;The structure manifest</a></li>
+      <li><a href="#key">07 &nbsp;Answer-key construction</a></li>
+      <li><a href="#policy">08 &nbsp;Marking policy and partial credit</a></li>
+      <li class="grp">Part C &middot; Grading the papers</li>
+      <li><a href="#identity">09 &nbsp;Privacy-first identity</a></li>
+      <li><a href="#boxes">10 &nbsp;Box location by template</a></li>
+      <li><a href="#grading">11 &nbsp;Extraction and grading</a></li>
+      <li><a href="#feedback">12 &nbsp;Feedback, now and later</a></li>
+      <li><a href="#integrity">13 &nbsp;Document-integrity QA</a></li>
+      <li class="grp">Part D &middot; Output</li>
+      <li><a href="#report">14 &nbsp;Reporting and the loop</a></li>
+      <li><a href="#student">15 &nbsp;Student-facing output</a></li>
+      <li class="grp">Execution</li>
+      <li><a href="#pipeline">16 &nbsp;The v3 pipeline</a></li>
+      <li><a href="#open">17 &nbsp;Open items to confirm</a></li>
+      <li><a href="#build">18 &nbsp;Build sequence</a></li>
+      <li><a href="#cost">19 &nbsp;Cost model</a></li>
+    </ol>
+  </nav>
+
+  <section id="shift">
+    <h2><span class="num">01</span>The shift in one paragraph</h2>
+    <hr class="lead-rule">
+    <p>v3 keeps v2's proven spine — answer-blind extraction with a double-check, deterministic grading, an LLM judge on the wrong pile, a per-stage JSON audit trail, self-contained HTML dashboards — and changes the foundation underneath it. The <strong>digital exam paper</strong> becomes the centre of gravity: it tells the system the exam's structure, it is the source the answer key is generated from, and it doubles as a layout template for finding answers on the scans. The key is <strong>generated and critiqued inside the system and ratified by you</strong> before any paper is graded — which is not a new risk but the automation of a process you already run by hand. Student identity is resolved <strong>locally and never sent out</strong>. And reports are built so the few things needing a decision can't be skimmed past. Two further additions from our discussion: an authoring-time <strong>formatting step</strong> that prepares papers for reliable grading, and a configurable <strong>marking policy</strong> for partial credit.</p>
+    <div class="callout note">
+      <span class="tag">The rule that governs the key, stated correctly</span>
+      <p>v2's key was already AI-generated (Claude Opus), reviewed by you and a second model, then loaded as ground truth — that review happened by hand, outside the system. So v3 introduces no trust inversion. The model always drafted the key; the safeguard was always the review. v3's job is to keep that review honest now that generation is automatic. Hence a hard ratification gate: grading does not begin until you have signed off on the key, with the system's drafts cross-checked and every ambiguity surfaced. Your own v2 is the proof this works — it was Opus that flagged the three ambiguous questions, exactly the behaviour we are formalising.</p>
+    </div>
+  </section>
+
+  <section id="spine">
+    <h2><span class="num">02</span>What v3 inherits unchanged</h2>
+    <hr class="lead-rule">
+    <p class="sub">The spine is sound. None of this is rebuilt.</p>
+    <ul class="clean">
+      <li><strong>Answer-blind extraction, Pass 1 plus a Pass 2 double-check</strong> on low-confidence reads. The model reports what the student wrote, never seeing the key.</li>
+      <li><strong>Deterministic grading</strong> as the authority, with the <strong>LLM judge</strong> rescuing only the questions marked wrong (catching equivalences like 2/3 and 0.667).</li>
+      <li><strong>Per-stage JSON as an editable audit trail</strong>, with the manual-surgery helpers and a batch corrections file.</li>
+      <li><strong>Idempotent, resumable, incremental runs.</strong> Killed mid-batch leaves honest partial state.</li>
+      <li><strong>Two dashboard variants</strong> from one template: full instructor audit trail and a sanitised student view.</li>
+      <li><strong>Build discipline:</strong> Claude Code plus git, CHECKSUMS in bundles, chunked resumable batches, no real student data in commits.</li>
+    </ul>
+  </section>
+
+  <section id="diff">
+    <h2><span class="num">03</span>The v2 to v3 diff</h2>
+    <hr class="lead-rule">
+    <p class="sub">Tags: <span class="ct new">New</span> didn't exist &nbsp; <span class="ct redesign">Redesign</span> same goal, new approach &nbsp; <span class="ct enh">Enhanced</span> v2 mechanism extended &nbsp; <span class="ct unch">Unchanged</span> carries over &nbsp; <span class="ct risk">Risk</span> needs care.</p>
+    <table class="difftable">
+      <thead><tr><th style="width:20%">Capability</th><th style="width:30%">v2</th><th style="width:34%">v3</th><th style="width:16%">Change</th></tr></thead>
+      <tbody>
+        <tr><td class="cap">Exam-paper input</td><td class="v2col">Solutions doc only; structure inferred from it.</td><td class="v3col">Digital exam paper in (Word or PDF original), doing three jobs: structure, key source, layout template.</td><td><span class="ct new">New</span></td></tr>
+        <tr><td class="cap">Formatting step</td><td class="v2col">None; papers formatted by hand.</td><td class="v3col">Authoring-time module that augments a paper to the standard (boxes, numbers, fiducials), staying true to the original.</td><td><span class="ct new">New</span></td></tr>
+        <tr><td class="cap">Exam-format standard</td><td class="v2col">Bordered boxes, no question numbers.</td><td class="v3col">Numbered bordered boxes plus an instructor guide; graceful fallback when not followed.</td><td><span class="ct redesign">Redesign</span></td></tr>
+        <tr><td class="cap">Structure model</td><td class="v2col">Flat: 20 questions, 1.5 marks each.</td><td class="v3col">Sectioned manifest with per-section and per-question marks.</td><td><span class="ct enh">Enhanced</span></td></tr>
+        <tr><td class="cap">Answer key</td><td class="v2col">AI-generated and human-reviewed externally, then loaded as ground truth.</td><td class="v3col">Generated and critiqued in-system, reconciled with any human solutions, ambiguities flagged, you ratify.</td><td><span class="ct new">New</span> <span class="ct risk">Gate</span></td></tr>
+        <tr><td class="cap">Marking policy</td><td class="v2col">Binary right or wrong, hard-coded.</td><td class="v3col">Per-exam policy file: binary or partial credit, unit handling, set at the gate. Tier-1 rules auto-applied.</td><td><span class="ct new">New</span></td></tr>
+        <tr><td class="cap">Identity resolution</td><td class="v2col">Claude vision reads name and ID; identity leaves the machine.</td><td class="v3col">Local OCR plus local roster match plus human confirmation. Never sent out.</td><td><span class="ct redesign">Redesign</span></td></tr>
+        <tr><td class="cap">Box location</td><td class="v2col">Blind geometric detection on the scans; fragile.</td><td class="v3col">Register scan to the known template, crop at known coordinates; blind detection as fallback.</td><td><span class="ct redesign">Redesign</span></td></tr>
+        <tr><td class="cap">Box labelling</td><td class="v2col">Fuzzy text-match to identify each box.</td><td class="v3col">Read the printed number; deterministic match to the manifest.</td><td><span class="ct enh">Enhanced</span></td></tr>
+        <tr><td class="cap">Grading architecture</td><td class="v2col">Extract blind, grade deterministic, judge the wrong pile.</td><td class="v3col">Unchanged. Confirmed as the right split; no parallel vision grader.</td><td><span class="ct unch">Unchanged</span></td></tr>
+        <tr><td class="cap">Extraction reliability</td><td class="v2col">Pass 1 plus Pass 2, blind.</td><td class="v3col">Same, plus a check that the box content matches the expected question.</td><td><span class="ct enh">Enhanced</span></td></tr>
+        <tr><td class="cap">Personalised feedback</td><td class="v2col">Shows the correct answer; not personalised.</td><td class="v3col">Deferred to v3.1; structure built so it slots in without re-architecture.</td><td><span class="ct unch">Deferred</span></td></tr>
+        <tr><td class="cap">Document-integrity QA</td><td class="v2col">Box-level anomalies only.</td><td class="v3col">Deterministic whole-document checks against the manifest.</td><td><span class="ct new">New</span></td></tr>
+        <tr><td class="cap">Report and feedback loop</td><td class="v2col">Functional dashboards; corrections file and edit scripts.</td><td class="v3col">Same machinery, framed around a designed report; the gate questions live here.</td><td><span class="ct enh">Enhanced</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="part" id="partA">
+    <p class="pk">Part A</p>
+    <h2>Authoring time</h2>
+    <p class="pblurb">What happens once, when the exam is created. Separate in nature from grading: you author one paper, then grade many. These steps produce the digital paper the rest of the pipeline consumes.</p>
+  </div>
+
+  <section id="standard">
+    <h2><span class="num">04</span>The exam-format standard</h2>
+    <hr class="lead-rule">
+    <p>You control the assessment format, so design it for reliability. The crop is what makes everything downstream work — a clean per-question crop lets the model read one answer at a time, and keeps the cover page (and the student's identity) out of what goes to the cloud. So keep boxes; the question is what to add.</p>
+    <p>The standard is <strong>numbered bordered boxes</strong>: a border for the crop, and the question number printed inside in a consistent place. The number makes labelling deterministic — read it, match it to the manifest — which retires v2's most fragile labelling stage. Section-aware numbering (for example <code>1.3</code> for section one, question three) lets the label also carry the section.</p>
+    <div class="callout rec">
+      <span class="tag">The standard, and its escape hatch</span>
+      <p>Numbered bordered boxes, one question per box, number printed top-left inside, a clear answer region, no box spanning a page break, a consistent cover-page layout, and corner fiducials for scan alignment. Capture this in a one-page instructor guide. Crucially it is an <strong>aid, not a requirement</strong>: when it isn't followed, the system degrades to v2-style blind detection and fuzzy labelling. Optimise for the templated case; survive the wild case.</p>
+    </div>
+  </section>
+
+  <section id="formatter">
+    <h2><span class="num">05</span>The formatting step</h2>
+    <hr class="lead-rule">
+    <p class="sub">A new authoring-time tool. The principle that makes it safe is yours: augment, don't reformat.</p>
+    <p>Rather than ask instructors to follow the guide by hand, the formatting step takes their original paper and <strong>adds just enough to make it robust</strong> — boxes, numbers, corner fiducials — while staying true to the original layout and content. It does not transform the paper into a rigid template; it brings the paper the instructor wrote up to the standard, then hands it back for review. This also makes the fiducials practical: if the formatter places them, scan-to-template registration (section 10) becomes much easier. The two ideas reinforce each other.</p>
+    <div class="callout note">
+      <span class="tag">Stage it, and keep it off the critical path</span>
+      <p>Deciding the structure is easy for a model; producing a clean, print-ready document without breaking pagination or pushing a box across a page break is a real document-generation job, and the bar is high for something you print and hand to students. So stage it: a <strong>check-and-advise mode first</strong> (reads a paper, reports what's missing against the standard), then an <strong>auto-augment mode</strong> that emits the reformatted paper for review. Build it as a <strong>separable module</strong> that produces the digital paper the grader consumes, developed alongside the grader rather than ahead of it, so a rough edge in the formatter never threatens a grading run.</p>
+    </div>
+    <div class="callout risk">
+      <span class="tag">To confirm</span>
+      <p>Output format of the formatter — a modified Word document or a generated PDF — decides the tooling, and is open. So is the scope call: this plan treats the formatter as a parallel module, not a prerequisite for grading. Both are listed under Open items.</p>
+    </div>
+  </section>
+
+  <div class="part" id="partB">
+    <p class="pk">Part B</p>
+    <h2>Understanding the exam</h2>
+    <p class="pblurb">From the digital paper to a confirmed picture of the exam: its structure, its answers, and how it will be marked. All three are settled at a single gate before any per-paper spend.</p>
+  </div>
+
+  <section id="manifest">
+    <h2><span class="num">06</span>The structure manifest</h2>
+    <hr class="lead-rule">
+    <p>Reading the digital paper yields a <strong>question manifest</strong>: sections, the questions in each, the text of each question, the marks per section and per question, the expected answer type, the required answer unit where one is specified, and a per-version layout signature. Everything downstream that was a hardcoded constant in v2 reads from the manifest instead — which is what makes the system generic. The manifest also drives the <strong>structure report</strong>: the system reads the exam back to you ("two sections, five questions each, section one ten marks, section two twenty") so a miscount is caught before it costs anything.</p>
+    <div class="callout note">
+      <span class="tag">Declare what can't be inferred</span>
+      <p>Structure is discovered from the paper; policy is declared. Number of versions, tolerance, and the marking policy are not in the paper — they sit in a small per-exam config confirmed at the gate.</p>
+    </div>
+  </section>
+
+  <section id="key">
+    <h2><span class="num">07</span>Answer-key construction</h2>
+    <hr class="lead-rule">
+    <p>This internalises the process you ran by hand for v2. In-system:</p>
+    <ul class="clean">
+      <li><strong>Generate</strong> a worked solution from the digital paper, more than once with different framings.</li>
+      <li><strong>Critique.</strong> A dedicated adversarial pass is told to attack the drafts and find errors, unit slips, and ambiguities — the automated form of the second-model check you did manually.</li>
+      <li><strong>Reconcile.</strong> Combine the drafts, and any human solutions supplied, and surface every disagreement and every flagged ambiguity.</li>
+      <li><strong>Ratify.</strong> The system presents the worked solutions, where its drafts disagreed, and the questions it thinks are ambiguous. Nothing grades until you sign off.</li>
+    </ul>
+    <p>This is cheap: it runs once per exam, not per paper, so generating two or three times plus a critic costs cents. The key is stored in v2's structured schema — typed value, unit, type, tolerance, <code>accepted_values</code> list — because the deterministic grader compares rather than reads, and structure is what it needs. The worked solution is kept alongside for the judge and, later, for student feedback.</p>
+    <div class="callout risk">
+      <span class="tag">The gate is non-negotiable</span>
+      <p>A wrong student answer costs one student one mark. A wrong key mis-grades everyone on that question, identically and invisibly. The ratification gate exists to stop automation quietly skipping the review the manual process always forced. For calculation-heavy papers, the key is shown with working so ratification is a real review, not a rubber stamp.</p>
+    </div>
+  </section>
+
+  <section id="policy">
+    <h2><span class="num">08</span>Marking policy and partial credit</h2>
+    <hr class="lead-rule">
+    <p>Marking is a per-exam <strong>policy file</strong>, set interactively at the gate. The system asks: binary or partial credit, what to do about units, whether to award attempt marks; you answer; it writes the policy; the grader reads it. Enable or disable per exam. The rules split into two tiers by how hard they are to apply, and the split decides what ships in v3.0.</p>
+    <div class="tier">
+      <div class="tcard t1">
+        <h4>Tier 1 &middot; Deterministic</h4>
+        <p class="scope">In scope for v3.0</p>
+        <p>Anything decidable from the value alone. "Right value, wrong unit, minus half a mark" is the clean case: the grader already knows the value matches and the unit doesn't, so it applies the deduction with no model and no cost. The <code>required_unit</code> is auto-detected from the question text and confirmed at the gate.</p>
+      </div>
+      <div class="tcard t2">
+        <h4>Tier 2 &middot; Judgment-required</h4>
+        <p class="scope">Declared now, applied in v3.1</p>
+        <p>"Right method, wrong final number, half marks" needs the grader to read and assess the student's working, not just the committed answer. That is the answer-aware, working-evaluation machinery deferred with personalised feedback. The policy file can declare a tier-2 rule, but in v3.0 the engine flags those questions for your review rather than auto-applying them.</p>
+      </div>
+    </div>
+    <div class="callout note">
+      <span class="tag">Downstream effects of turning partial credit on</span>
+      <p>The grader stops being binary (the graded JSON already carries <code>marks</code> and <code>max_marks</code>, so the data model is ready). Dashboards gain a "partial" verdict state alongside right and wrong. The class CSV and Excel gain a partial count and a partial-questions list. All manageable, none structural. Keeping tier 2 as declare-and-flag is what stops us back-dooring the feature we chose to hold.</p>
+    </div>
+  </section>
+
+  <div class="part" id="partC">
+    <p class="pk">Part C</p>
+    <h2>Grading the papers</h2>
+    <p class="pblurb">The per-paper run, once structure, key, and policy are confirmed. This is mostly v2's spine, with identity moved local and box location moved to the template.</p>
+  </div>
+
+  <section id="identity">
+    <h2><span class="num">09</span>Privacy-first identity</h2>
+    <hr class="lead-rule">
+    <p>Identity is resolved on your machine; the cloud model only ever sees anonymous answer crops. The boundary is naturally clean because crops are per-box and never include the cover page. Local handwriting OCR is weaker than cloud vision, especially on cursive — you saw this with Student B in v2 — so human confirmation is the normal path, not a rare fallback, and that is where the robustness comes from.</p>
+    <div class="callout rec">
+      <span class="tag">How it stays robust without the cloud</span>
+      <p>Use the <strong>student number</strong> as the primary key — digits are far more tractable than cursive names — with the name as a secondary cross-check. Fuzzy-match the local read against the local roster to produce ranked candidates, and put the decision in front of you with the cropped handwriting shown locally. High-confidence unique number matches can be batch-confirmed; everything ambiguous gets a confirmation card. Hard invariant: a paper is bound to a student only on a unique full-number match or explicit confirmation — never on a partial or near-duplicate number. Keep identity out of filenames, stems, and prompts.</p>
+    </div>
+  </section>
+
+  <section id="boxes">
+    <h2><span class="num">10</span>Box location by template</h2>
+    <hr class="lead-rule">
+    <p>In v2 box detection discovered boxes blind on the scans and broke on handwriting crossing borders, scanner edge strips, and zero-box pages. In v3 the digital paper tells us where every box sits, so we <strong>register the scanned page against the known template and crop at known coordinates</strong>. The failure modes that wrecked v2's detector largely stop mattering, because we are no longer hunting for borders — we know where to look. This is plausibly the single biggest reliability gain in v3, and it falls out of the input you are already providing. The fiducials placed by the formatting step make the registration straightforward.</p>
+    <div class="callout note">
+      <span class="tag">Honest about the build</span>
+      <p>Registration — aligning a slightly skewed scan to the template — is a real step to build, but it is well-trodden and far less fragile than blind detection. v2's geometric detector stays in as the fallback for papers that don't match a template (the graceful-degradation path for the wild case).</p>
+    </div>
+  </section>
+
+  <section id="grading">
+    <h2><span class="num">11</span>Extraction and grading</h2>
+    <hr class="lead-rule">
+    <p>Confirmed unchanged in architecture, because the split is right: the model extracts, deterministic code grades, the judge rescues. The roles, since this was a point of uncertainty:</p>
+    <div class="v2flow">
+      <div class="v2step">
+        <p class="sn">Vision &middot; Pass 1 + 2</p>
+        <p class="st">Extract</p>
+        <p class="sd">Reads each box crop and reports what the student wrote: value, confidence, type, notes. Pass 2 re-reads shaky ones with a different framing.</p>
+        <span class="blind">Answer-blind</span>
+      </div>
+      <div class="v2step">
+        <p class="sn">Deterministic &middot; Python</p>
+        <p class="st">Grade</p>
+        <p class="sd">Compares the extracted value to the key. MCQ match; numerical within tolerance; SI-prefix and unit equivalence. Applies tier-1 policy deductions.</p>
+        <span class="blind">Exact, free</span>
+      </div>
+      <div class="v2step">
+        <p class="sn">LLM &middot; Pass 3</p>
+        <p class="st">Judge</p>
+        <p class="sd">Runs only on the wrong pile. Sees question, student value, correct answer; decides equivalence (2/3 and 0.667). Flips and badges.</p>
+        <span class="blind aware">Answer-aware</span>
+      </div>
+    </div>
+    <p>The arithmetic of comparison is maths and belongs in Python — exact, free, unhallucinatable. The judgment of equivalence is flexible reasoning and belongs in the LLM judge. A full parallel vision-grading path would spend tokens on the obviously-correct majority to buy a confidence signal already provided by Pass-1-versus-Pass-2 agreement and judge-flip badges, so it is not built. One reliability addition: extraction also reports which question it thinks it is looking at, checked against the manifest, so a mislabelled or out-of-order box is caught before it becomes a grading fault.</p>
+  </section>
+
+  <section id="feedback">
+    <h2><span class="num">12</span>Feedback, now and later</h2>
+    <hr class="lead-rule">
+    <p>The answer-blind read stays the authoritative value, because the risk of a known-answer prior tipping an ambiguous read is concentrated exactly where marks are at stake. Personalised "where you went wrong" feedback is an answer-aware job, and by your call it is <strong>deferred to v3.1</strong>: v2 already shows the correct answer, just not personalised, and reliability comes first. The design keeps the seam clean — feedback would be a separate answer-aware pass over the wrong-and-borderline pile, the same machinery tier-2 partial credit needs, so both arrive together later without re-architecture.</p>
+  </section>
+
+  <section id="integrity">
+    <h2><span class="num">13</span>Document-integrity QA</h2>
+    <hr class="lead-rule">
+    <p>Deterministic checks against the manifest, not a vision re-read. All free, all exact: every question present exactly once; none missing or duplicated; correct order; no empty answer field where the type isn't blank; each crop region non-empty; marks summing to section and paper totals; identity bound for every paper before results are trusted. The stage emits a per-paper integrity verdict — clean, or a specific list of faults — that feeds the report. Vision is held back for the genuinely visual question a manifest can't settle, such as a box truncated by the scan edge, and only once something is flagged.</p>
+  </section>
+
+  <div class="part" id="partD">
+    <p class="pk">Part D</p>
+    <h2>Output</h2>
+    <p class="pblurb">Getting results to you and to students, and making corrections cheap to feed back.</p>
+  </div>
+
+  <section id="report">
+    <h2><span class="num">14</span>Reporting and the loop</h2>
+    <hr class="lead-rule">
+    <p>The limiting factor is the reader not reading, so the report must carry the information, not just contain it. The instructor report leads with the small number of things needing a decision — unresolved identities, integrity failures, key disagreements, low-confidence answers, flagged tier-2 questions — and pushes routine pass/fail detail below. Counts go up top, per-student detail one click down.</p>
+    <div class="callout note">
+      <span class="tag">One gate, three confirmations</span>
+      <p>The structure report is also where you ratify the key and set the marking policy — structure, key, and policy confirmed in one place before any per-paper spend. Afterwards, each flagged item in the results report points at the exact correction that resolves it (a corrections-file line or an edit command), so feeding changes back is mechanical. Grading and dashboard re-runs are free, so the loop stays cheap. The corrections machinery is v2's, reused.</p>
+    </div>
+  </section>
+
+  <section id="student">
+    <h2><span class="num">15</span>Student-facing output</h2>
+    <hr class="lead-rule">
+    <p>Inherited from v2: a sanitised student variant from the same template, stripping the audit-trail pills and optionally showing worked solutions. Solution-formatting polish and the personalised feedback both land in v3.1; the student view is their natural home when they arrive.</p>
+  </section>
+
+  <section id="pipeline">
+    <h2><span class="num">16</span>The v3 pipeline</h2>
+    <hr class="lead-rule">
+    <p class="sub">Authoring-time steps once per exam, then the grading run per paper. Items marked <span class="gate">Gate</span> stop until you confirm.</p>
+
+    <p class="band">Authoring time &middot; once per exam</p>
+    <div class="phase">
+      <div class="pid">A1</div>
+      <div class="pbody">
+        <p class="pname">Formatting step <span class="ct new">New</span></p>
+        <p class="pdesc">Augment the instructor's paper to the standard — boxes, numbers, fiducials — staying true to the original. Check-and-advise first, auto-augment later. Separable module; produces the digital paper grading consumes.</p>
+      </div>
+    </div>
+
+    <p class="band">Understanding &middot; once per exam</p>
+    <div class="phase">
+      <div class="pid">U1</div>
+      <div class="pbody">
+        <p class="pname">Structure manifest and report <span class="ct new">New</span> <span class="gate">Gate</span></p>
+        <p class="pdesc">Read the digital paper into a sectioned manifest with marks; read it back for confirmation.</p>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="pid">U2</div>
+      <div class="pbody">
+        <p class="pname">Key construction and policy <span class="ct new">New</span> <span class="ct risk">Risk</span> <span class="gate">Gate</span></p>
+        <p class="pdesc">Generate twice, critique, reconcile with any human solutions, flag ambiguities. Set the marking policy. Ratify before grading. Same gate as U1 in practice.</p>
+      </div>
+    </div>
+
+    <p class="band">Grading &middot; per paper</p>
+    <div class="phase">
+      <div class="pid">G1</div>
+      <div class="pbody">
+        <p class="pname">Identity, local only <span class="ct redesign">Redesign</span></p>
+        <p class="pdesc">Local OCR, local roster match, ranked candidates, human confirmation with the crop shown locally. Bind only on unique-number match or confirmation.</p>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="pid">G2</div>
+      <div class="pbody">
+        <p class="pname">Box location and labelling <span class="ct redesign">Redesign</span></p>
+        <p class="pdesc">Register the scan to the template, crop at known coordinates, read the printed number to label. Blind detection as fallback.</p>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="pid">G3</div>
+      <div class="pbody">
+        <p class="pname">Extraction <span class="ct enh">Enhanced</span></p>
+        <p class="pdesc">Answer-blind Pass 1 and Pass 2, plus the question-match cross-check against the manifest.</p>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="pid">G4</div>
+      <div class="pbody">
+        <p class="pname">Grading <span class="ct unch">Unchanged</span></p>
+        <p class="pdesc">Deterministic against the ratified key, tier-1 policy deductions applied, judge on the wrong pile. Tier-2 questions flagged.</p>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="pid">G5</div>
+      <div class="pbody">
+        <p class="pname">Document-integrity QA <span class="ct new">New</span></p>
+        <p class="pdesc">Deterministic completeness and ordering checks against the manifest; targeted vision only for visual faults. Per-paper integrity verdict.</p>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="pid">G6</div>
+      <div class="pbody">
+        <p class="pname">Report, dashboards, loop <span class="ct enh">Enhanced</span></p>
+        <p class="pdesc">Instructor report with real hierarchy, each flag pointing at its fix. Instructor and student dashboards from one template. Corrections feed a cheap, targeted re-run.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="open">
+    <h2><span class="num">17</span>Open items to confirm</h2>
+    <hr class="lead-rule">
+    <p class="sub">The handful still soft. Everything else is settled across the three rounds.</p>
+    <ol class="fancy">
+      <li><p class="dq">Formatting step output format</p><p class="dr">A modified Word document or a generated PDF. Decides the tooling. <b>Lean: whichever you author in</b> — likely Word, with a print-ready PDF as the artifact grading registers against.</p></li>
+      <li><p class="dq">Formatting step scope</p><p class="dr"><b>Lean: separable module built alongside the grader, not a prerequisite.</b> Confirm, and whether corner fiducials are acceptable to add to the standard.</p></li>
+      <li><p class="dq">Section-aware numbering</p><p class="dr"><b>Lean: yes</b>, numbering like <code>1.3</code> so the label carries the section. Confirm.</p></li>
+      <li><p class="dq">Partial-credit deduction values</p><p class="dr"><b>Need your defaults:</b> the actual marks a wrong-unit-right-value answer loses, and any attempt-mark value. These live in the policy file and can vary per exam, but a sensible default helps.</p></li>
+    </ol>
+  </section>
+
+  <section id="build">
+    <h2><span class="num">18</span>Build sequence</h2>
+    <hr class="lead-rule">
+    <p class="sub">Evolving the v2 repo, in dependency order. Each step is committable and testable against your existing sample papers.</p>
+    <ol class="fancy">
+      <li><b>Baseline and branch.</b> Tag v2 stable, branch v3 in the same repo.</li>
+      <li><b>Digital-paper ingestion plus sectioned manifest plus structure report.</b> The new front end; unblocks everything.</li>
+      <li><b>Key construction.</b> Extend <code>extract_answer_keys.py</code>: keep human-solutions parsing, add the dual-draft generator and the critique pass, reconcile, flag, gate. Reuse the structured schema.</li>
+      <li><b>Marking-policy file plus tier-1 deductions.</b> Policy read at the gate; <code>required_unit</code> auto-detected; grader applies tier-1, flags tier-2.</li>
+      <li><b>Local identity.</b> Replace vision identity with local OCR, local match, confirmation card, bind invariant.</li>
+      <li><b>Template registration plus manifest-driven labelling.</b> Register scan to template, crop at coordinates, label by number; blind detection retained as fallback.</li>
+      <li><b>Extraction cross-check.</b> Add the question-match field; leave the blind passes otherwise alone.</li>
+      <li><b>Document-integrity QA.</b> Deterministic checks against the manifest; integrity verdict.</li>
+      <li><b>Report UX.</b> Redesign the instructor report for hierarchy; wire each flag to its fix. Student view inherits.</li>
+      <li><b>Formatting step</b> (parallel track). Check-and-advise first, then auto-augment. Develops alongside, not blocking.</li>
+      <li><b>Tag v3.0.0-alpha</b> and iterate against real papers. Personalised feedback and tier-2 partial credit follow as v3.1.</li>
+    </ol>
+  </section>
+
+  <section id="cost">
+    <h2><span class="num">19</span>Cost model</h2>
+    <hr class="lead-rule">
+    <p class="sub">Rough, in v2's units. Extraction still dominates per paper; the new front-end costs are one-off per exam.</p>
+    <div class="costgrid">
+      <div class="costcard">
+        <p class="ch">Per exam (one-off)</p>
+        <div class="cline"><span>Paper ingestion to manifest</span><span class="cval">cents</span></div>
+        <div class="cline"><span>Key generation, two drafts plus critic</span><span class="cval">cents</span></div>
+        <div class="cline"><span>Structure report, policy</span><span class="cval">$0</span></div>
+        <div class="cline"><span>Formatting step (when used)</span><span class="cval">cents</span></div>
+        <div class="cline"><span>Total per exam</span><span class="cval">~ a few cents</span></div>
+      </div>
+      <div class="costcard">
+        <p class="ch">Per paper</p>
+        <div class="cline"><span>Identity (now local)</span><span class="cval">$0</span></div>
+        <div class="cline"><span>Box location / label</span><span class="cval">~$0.02</span></div>
+        <div class="cline"><span>Extraction P1 + P2</span><span class="cval">~$0.90</span></div>
+        <div class="cline"><span>Grading + judge</span><span class="cval">~$0</span></div>
+        <div class="cline"><span>Integrity (deterministic)</span><span class="cval">$0</span></div>
+        <div class="cline"><span>Roughly</span><span class="cval">~$1 / paper</span></div>
+      </div>
+    </div>
+    <p>Two levers keep this near v2's cost. Identity moving local removes a per-paper cloud call. The integrity check being deterministic keeps a per-paper visual pass off the bill. The genuine additions — dual-draft key generation, the critic, and the formatting step — are one-off per exam. For a class of 60, a run still sits a little over the price of a coffee, matching your stance that accuracy comes first and tokens are not the constraint. Personalised feedback and tier-2 partial credit, when added in v3.1, introduce the only per-paper answer-aware cost, and it is confined to the wrong-and-borderline pile.</p>
+  </section>
+
+  <footer>
+    AutoGrader v3 &mdash; Design Plan, Revision 2 &nbsp;/&nbsp; supersedes the first-draft plan &nbsp;/&nbsp; confirm Open items (section 17), then start at build step 02
+  </footer>
+
+</div>
+</body>
+</html>

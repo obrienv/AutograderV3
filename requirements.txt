@@ -1,0 +1,28 @@
+# Anthropic SDK for Claude Opus 4.7 vision calls
+anthropic
+
+# Load ANTHROPIC_API_KEY from a local .env file (gitignored)
+python-dotenv
+
+# Solutions doc parsing
+python-docx
+
+# Roster spreadsheet
+openpyxl
+
+# PDF page rendering (no external poppler dependency on Windows)
+PyMuPDF
+
+# Image manipulation and crops
+Pillow
+
+# Box detection / geometric processing
+opencv-python
+numpy
+
+# Optional shadow pipeline: OCR-based box labelling. Requires the
+# Tesseract binary installed at the OS level (see README).
+pytesseract
+
+# Dashboard templating
+jinja2

@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoGrader v3 — Master Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f6f2ea; --paper-2:#efe9dd;
+    --ink:#1c1a17; --ink-soft:#46413a; --ink-faint:#7a7368;
+    --rule:#d9d0bf; --rule-strong:#c3b8a2;
+    --blueprint:#1f3d57; --ochre:#a8731f; --teal:#2f6b5e; --rust:#9c3d28;
+    --v30:#2f6b5e; --v30x:#2f5876; --v31:#a8731f; --v32:#9c3d28; --vbeyond:#7a7368;
+    --maxw:980px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--paper);
+    background-image:radial-gradient(circle at 1px 1px, rgba(28,26,23,0.035) 1px, transparent 0);
+    background-size:22px 22px;
+    color:var(--ink);font-family:'Newsreader',Georgia,serif;font-size:18px;line-height:1.62;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px 120px;}
+  header.masthead{padding:74px 0 34px;border-bottom:2px solid var(--ink);animation:rise .7s ease both;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--blueprint);font-weight:600;margin:0 0 18px;}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(40px,7vw,68px);line-height:1.02;letter-spacing:-.02em;margin:0 0 14px;}
+  h1 em{color:var(--rust);font-style:italic;font-weight:500;}
+  .lede{font-size:clamp(18px,2.3vw,22px);color:var(--ink-soft);max-width:44em;margin:0;}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:28px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--ink-faint);letter-spacing:.04em;}
+  .meta-row b{color:var(--ink-soft);font-weight:600;}
+
+  section{padding-top:50px;animation:rise .7s ease both;}
+  h2{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(26px,3.6vw,38px);letter-spacing:-.015em;line-height:1.08;margin:0 0 6px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;}
+  h2 .vno{font-family:'IBM Plex Mono',monospace;font-size:.45em;color:var(--ink-faint);font-weight:600;letter-spacing:.06em;}
+  h3{font-family:'Fraunces',serif;font-weight:600;font-size:20px;margin:28px 0 4px;letter-spacing:-.01em;}
+  .sub{color:var(--ink-faint);font-style:italic;margin:0 0 22px;font-size:17px;}
+  p{margin:0 0 17px;}
+  strong{font-weight:600;color:var(--ink);}
+  em{font-style:italic;}
+  .lead-rule{height:2px;border:0;margin:0 0 28px;width:80px;}
+  .lr30{background:var(--v30);} .lr30x{background:var(--v30x);} .lr31{background:var(--v31);} .lr32{background:var(--v32);} .lrb{background:var(--vbeyond);} .lrgen{background:var(--rule-strong);}
+  code{font-family:'IBM Plex Mono',monospace;font-size:.85em;background:var(--paper-2);padding:1px 6px;border-radius:3px;border:1px solid var(--rule);}
+
+  .callout{border-left:3px solid var(--ink);background:rgba(255,255,255,.5);padding:18px 22px;margin:24px 0;border-radius:0 6px 6px 0;}
+  .callout .ctag{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;display:block;margin-bottom:8px;}
+  .callout p:last-child{margin-bottom:0;}
+  .callout.note{border-color:var(--blueprint);background:#eef0f4;} .callout.note .ctag{color:var(--blueprint);}
+  .callout.rec{border-color:var(--teal);background:#e6efe9;} .callout.rec .ctag{color:var(--teal);}
+
+  ul.clean{padding-left:1.1em;margin:0 0 17px;} ul.clean li{margin-bottom:9px;padding-left:4px;}
+
+  /* arc summary */
+  .arc{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:30px 0 8px;}
+  .arccol{border:1px solid var(--rule-strong);border-radius:8px;padding:16px 14px 18px;background:rgba(255,255,255,.42);position:relative;}
+  .arccol .av{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin:0 0 6px;}
+  .arccol.c30 .av{color:var(--v30);} .arccol.c30 .pill{background:var(--v30);}
+  .arccol.c30x .av{color:var(--v30x);} .arccol.c30x .pill{background:var(--v30x);}
+  .arccol.c31 .av{color:var(--v31);} .arccol.c31 .pill{background:var(--v31);}
+  .arccol.c32 .av{color:var(--v32);} .arccol.c32 .pill{background:var(--v32);}
+  .arccol.cb .av{color:var(--vbeyond);} .arccol.cb .pill{background:var(--vbeyond);}
+  .arccol .ah{font-family:'Fraunces',serif;font-weight:600;font-size:15px;line-height:1.2;margin:0 0 10px;color:var(--ink);}
+  .arccol .lh{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin:10px 0 4px;}
+  .arccol ul.bullet{padding-left:14px;margin:0;font-size:13px;line-height:1.4;color:var(--ink-soft);}
+  .arccol ul.bullet li{margin-bottom:3px;}
+  .arccol .pill{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.08em;color:#fff;padding:1px 6px;border-radius:3px;font-weight:600;margin-bottom:8px;}
+
+  /* version banner */
+  .vbanner{margin-top:80px;padding:34px 28px 24px;border-radius:10px;animation:rise .7s ease both;}
+  .vbanner.b30{background:linear-gradient(0deg, rgba(47,107,94,.07), rgba(47,107,94,.04));border-left:5px solid var(--v30);}
+  .vbanner.b30x{background:linear-gradient(0deg, rgba(47,88,118,.07), rgba(47,88,118,.04));border-left:5px solid var(--v30x);}
+  .vbanner.b31{background:linear-gradient(0deg, rgba(168,115,31,.07), rgba(168,115,31,.04));border-left:5px solid var(--v31);}
+  .vbanner.b32{background:linear-gradient(0deg, rgba(156,61,40,.07), rgba(156,61,40,.04));border-left:5px solid var(--v32);}
+  .vbanner.bb{background:linear-gradient(0deg, rgba(122,115,104,.07), rgba(122,115,104,.04));border-left:5px solid var(--vbeyond);}
+  .vbanner .vlabel{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;margin:0 0 6px;}
+  .vbanner.b30 .vlabel{color:var(--v30);}
+  .vbanner.b30x .vlabel{color:var(--v30x);}
+  .vbanner.b31 .vlabel{color:var(--v31);}
+  .vbanner.b32 .vlabel{color:var(--v32);}
+  .vbanner.bb .vlabel{color:var(--vbeyond);}
+  .vbanner h2{margin:0 0 8px;font-size:clamp(24px,3.3vw,32px);}
+  .vbanner .vintro{font-size:16.5px;color:var(--ink-soft);margin:0 0 8px;max-width:46em;line-height:1.5;}
+  .vbanner .vdep{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-faint);letter-spacing:.04em;margin-top:8px;}
+
+  /* chunk card */
+  .chunks{margin:18px 0 6px;}
+  .chunk{border:1px solid var(--rule-strong);border-radius:8px;background:rgba(255,255,255,.46);padding:18px 22px 16px;margin:14px 0;}
+  .chunk .ch{display:flex;gap:14px;align-items:baseline;margin:0 0 8px;flex-wrap:wrap;}
+  .chunk .ch .cn{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.1em;font-weight:600;color:var(--blueprint);background:var(--paper-2);border:1px solid var(--rule);padding:3px 9px;border-radius:4px;}
+  .chunk .ch .ct{font-family:'Fraunces',serif;font-weight:600;font-size:18px;letter-spacing:-.01em;line-height:1.25;}
+  .chunk .ch .tagp{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;padding:2px 7px;border-radius:3px;}
+  .chunk .ch .tagp.par{background:#f3ecdc;color:var(--ochre);}
+  .chunk .cw{font-size:15.5px;color:var(--ink-soft);line-height:1.52;margin:0 0 14px;}
+  .chunk .cmeta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;padding-top:12px;border-top:1px dashed var(--rule);}
+  .chunk .cmeta .cm{font-size:13.5px;line-height:1.45;}
+  .chunk .cmeta .cm .ml{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin:0 0 4px;display:block;}
+  .chunk .cmeta .cm .mv{color:var(--ink-soft);}
+  .chunk .cnote{margin-top:12px;padding:10px 14px;background:#fbf7ed;border:1px dashed var(--rule-strong);border-radius:6px;font-size:14px;color:var(--ink-soft);line-height:1.5;}
+  .chunk .cnote .nl{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--ochre);margin-right:8px;}
+
+  /* how to use */
+  .howto{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0;}
+  .hcard{border:1px solid var(--rule-strong);border-radius:8px;padding:16px 18px;background:rgba(255,255,255,.42);}
+  .hcard .hn{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;font-weight:600;color:var(--blueprint);margin:0 0 6px;}
+  .hcard .ht{font-family:'Fraunces',serif;font-weight:600;font-size:15px;margin:0 0 6px;line-height:1.25;}
+  .hcard .hd{font-size:13.5px;color:var(--ink-soft);margin:0;line-height:1.5;}
+
+  nav.toc{background:rgba(255,255,255,.46);border:1px solid var(--rule-strong);border-radius:8px;padding:22px 26px;margin:40px 0 8px;}
+  nav.toc .th{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin:0 0 14px;}
+  nav.toc ol{list-style:none;padding:0;margin:0;columns:2;column-gap:36px;}
+  nav.toc li{margin-bottom:9px;break-inside:avoid;font-size:14.5px;}
+  nav.toc li a{text-decoration:none;color:var(--ink-soft);}
+  nav.toc li a:hover{color:var(--rust);}
+  nav.toc .pill{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.08em;color:#fff;padding:1px 6px;border-radius:3px;font-weight:600;margin-right:8px;}
+
+  footer{margin-top:80px;padding-top:24px;border-top:2px solid var(--ink);font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-faint);letter-spacing:.04em;}
+  @keyframes rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  @media(max-width:780px){
+    body{font-size:17px;}
+    .arc{grid-template-columns:1fr 1fr;}
+    .howto{grid-template-columns:1fr 1fr;}
+    .chunk .cmeta{grid-template-columns:1fr;}
+    nav.toc ol{columns:1;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Master Roadmap &middot; Agent-Buildable Plan</p>
+    <h1>AutoGrader v3 &mdash; <em>the chunks</em></h1>
+    <p class="lede">Four versions, twenty chunks. Each chunk is sized for Claude Code to take, build, and verify before moving on. Each has a goal, a test, an explicit dependency, and a clear artefact it produces.</p>
+    <div class="meta-row">
+      <span><b>Built for</b> agent-driven implementation</span>
+      <span><b>Confirmed from</b> Discussion Round 3</span>
+      <span><b>Date</b> 28 May 2026</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <p class="th">Contents</p>
+    <ol>
+      <li><a href="#philosophy">01 &nbsp;How this roadmap is built</a></li>
+      <li><a href="#arc">02 &nbsp;The arc at a glance</a></li>
+      <li><a href="#v30"><span class="pill" style="background:var(--v30)">v3.0</span>Reliable grading, alpha quality</a></li>
+      <li><a href="#v30x"><span class="pill" style="background:var(--v30x)">v3.0.x</span>Intelligent UI (Level 2 chat)</a></li>
+      <li><a href="#v31"><span class="pill" style="background:var(--v31)">v3.1</span>The answer-aware bundle</a></li>
+      <li><a href="#v32"><span class="pill" style="background:var(--v32)">v3.2</span>Packaged for broader use</a></li>
+      <li><a href="#beyond"><span class="pill" style="background:var(--vbeyond)">v4+</span>Beyond &mdash; optional extensions</a></li>
+      <li><a href="#workflow">07 &nbsp;How to use this with Claude Code</a></li>
+    </ol>
+  </nav>
+
+  <!-- 01 PHILOSOPHY -->
+  <section id="philosophy">
+    <h2><span class="vno">01</span>How this roadmap is built</h2>
+    <hr class="lead-rule lrgen">
+    <p>The unit of work is a <strong>chunk</strong>: a meaningful piece of feature delivery, not a micro-step. Each chunk is small enough that Claude Code can implement it focused, large enough that the dependency graph stays readable, and shaped so that "done" is unambiguous. Specifically, every chunk in this document has four parts:</p>
+    <ul class="clean">
+      <li><strong>What</strong> &mdash; one or two sentences describing the change, in terms of the system's behaviour, not its files.</li>
+      <li><strong>Tests</strong> &mdash; how we know the chunk is done. Concrete verifications, not "looks right." A chunk without passing tests is not shipped.</li>
+      <li><strong>Depends on</strong> &mdash; the chunks that must be complete first. The graph is sparse on purpose.</li>
+      <li><strong>Produces</strong> &mdash; the artefact downstream chunks can rely on. Usually a module, a schema, or an output file.</li>
+    </ul>
+    <p>Some chunks also carry a short <em>note</em> when there's something tricky worth flagging up front. Within a version, chunks generally follow dependency order; chunks marked <span class="tagp par" style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;padding:2px 7px;border-radius:3px;background:#f3ecdc;color:var(--ochre)">Parallel</span> can be built alongside the main thread without blocking it.</p>
+    <div class="callout note">
+      <span class="ctag">A note on sizing</span>
+      <p>Chunks here are sized to roughly a half-day to a day-and-a-half of focused agent work each. Smaller would multiply the overhead of context-loading and commit cadence; larger would lose the "test, commit, move on" rhythm you want. There's no chunk so small it's "add one field to a schema", and no chunk so big it spans multiple features.</p>
+    </div>
+  </section>
+
+  <!-- 02 ARC -->
+  <section id="arc">
+    <h2><span class="vno">02</span>The arc at a glance</h2>
+    <hr class="lead-rule lrgen">
+    <p>Two tracks running in parallel: the feature track (what the system can do) and the deployment track (how it gets to people). The features start with you alone, then expand to Claude-savvy colleagues, then later to anyone.</p>
+    <div class="arc">
+      <div class="arccol c30">
+        <span class="pill">v3.0</span>
+        <p class="av">Foundations</p>
+        <p class="ah">Reliable grading, alpha quality</p>
+        <p class="lh">Features</p>
+        <ul class="bullet"><li>Digital paper in</li><li>Key with ratification</li><li>Local identity</li><li>Template registration</li><li>Tier-1 partial credit</li><li>Web UI Level 1</li></ul>
+        <p class="lh">Deployment</p>
+        <ul class="bullet"><li>You only</li></ul>
+      </div>
+      <div class="arccol c30x">
+        <span class="pill">v3.0.x</span>
+        <p class="av">UX polish</p>
+        <p class="ah">Intelligent control panel</p>
+        <p class="lh">Features</p>
+        <ul class="bullet"><li>Web UI Level 2 chat sidebar</li></ul>
+        <p class="lh">Deployment</p>
+        <ul class="bullet"><li>Path A &mdash; Claude-savvy colleagues</li></ul>
+      </div>
+      <div class="arccol c31">
+        <span class="pill">v3.1</span>
+        <p class="av">Smart grading</p>
+        <p class="ah">Answer-aware bundle</p>
+        <p class="lh">Features</p>
+        <ul class="bullet"><li>Reasoning pass</li><li>Tier-2 partial credit</li><li>Personalised feedback</li><li>Rubric grading</li></ul>
+        <p class="lh">Deployment</p>
+        <ul class="bullet"><li>Path A continued</li></ul>
+      </div>
+      <div class="arccol c32">
+        <span class="pill">v3.2</span>
+        <p class="av">Distribution</p>
+        <p class="ah">Packaged for broader use</p>
+        <p class="lh">Features</p>
+        <ul class="bullet"><li>Stability &amp; polish</li></ul>
+        <p class="lh">Deployment</p>
+        <ul class="bullet"><li>Path B &mdash; packaged executable</li><li>Setup wizard</li><li>Secure key storage</li></ul>
+      </div>
+      <div class="arccol cb">
+        <span class="pill">v4+</span>
+        <p class="av">Optional</p>
+        <p class="ah">Beyond</p>
+        <p class="lh">Possible</p>
+        <ul class="bullet"><li>Level 3 UI agent</li><li>Auto-augment formatter</li><li>Larger schema extensions</li></ul>
+        <p class="lh">Deployment</p>
+        <ul class="bullet"><li>Decided when there</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- v3.0 -->
+  <div class="vbanner b30" id="v30">
+    <p class="vlabel">v3.0 &middot; Foundations</p>
+    <h2>Reliable grading, alpha quality</h2>
+    <p class="vintro">Everything you need to confidently grade your own CA papers with the new architecture in place. Ten chunks on the main thread, one parallel chunk for the formatting tool. Distribution is just you at the end of this version.</p>
+    <p class="vdep">Depends on: v3 repo scaffold and v2 code copied in as baseline.</p>
+  </div>
+  <section class="chunks">
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK 00</span><span class="ct">Verify the copied v2 baseline still runs</span></div>
+      <p class="cw">v3 starts with v2's code copied into the fresh repo as the baseline (selectively: Python modules, templates, requirements — not student data, not stale state, not v2's git history). This chunk's job is to verify the copied baseline still works end-to-end against a small sample dataset, so we have a known-good reference to compare against as the later chunks evolve it.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Copied v2 pipeline runs end-to-end on a sample paper and produces output equivalent to what v2 produced for the same input in its original repo.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">v3 repo scaffold and v2 code copy already in place.</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv">Recorded baseline behaviour. Sample dataset under <code>tests/fixtures/</code> or <code>samples/</code>. Confirmation that the working v2 spine is operating in the v3 repo.</span></div>
+      </div>
+    </div>
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK 01</span><span class="ct">Digital paper ingestion + sectioned manifest + structure report</span></div>
+      <p class="cw">New module that reads a digital exam paper (Word or PDF) and produces a sectioned question manifest: sections, questions, marks per section and per question, expected answer types, required units where stated. Render a confirmable HTML structure report ("two sections, five questions each, section one ten marks").</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">On a sample exam paper, the manifest matches a human reading of the structure. The report renders the breakdown correctly. Required units detected from question text and confirmed in the report.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">00</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv"><code>manifest.json</code>; <code>structure_report.html</code>; new ingest module.</span></div>
+      </div>
+      <div class="cnote"><span class="nl">Note</span>This is load-bearing. Errors here propagate into both the key and the grading. Worth a focused build with explicit tests on each manifest field.</div>
+    </div>
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK 02</span><span class="ct">Key construction with dual-draft + critic + reconcile</span></div>
+      <p class="cw">Extend <code>extract_answer_keys.py</code>: keep parsing human solutions when supplied; generate the key from the manifest twice with different framings; run a dedicated critic pass over the drafts; reconcile and flag disagreements/ambiguities; produce a ratification view. Worked solution stored alongside the structured value for downstream reasoning.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Run keyless on a sample paper, a key is generated with disagreements between drafts surfaced in the ratification view. Run with human solutions, reconciliation flags any disagreements. Ratification view is reviewable.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">01</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv"><code>key.json</code> (ratified), key ratification HTML.</span></div>
+      </div>
+    </div>
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK 03</span><span class="ct">Marking policy file + tier-1 deductions</span></div>
+      <p class="cw">Define the per-exam marking-policy file format (binary vs partial; unit-mismatch penalty; attempt-mark rules). Add an interactive policy-setting step at the gate. Extend the deterministic grader to apply tier-1 deductions (right-value-wrong-unit). Update the graded JSON schema to support fractional marks and a "partial" verdict. Update class CSV and Excel to count partial separately from right and wrong.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Synthetic case where required unit is mA and student wrote A receives the configured deduction. Dashboard shows partial verdict. Class CSV partial count correct. Tier-2 rules in the policy file are flagged for human review, not auto-applied.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">01, 02</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv"><code>policy.json</code> format; partial-credit-capable grader; updated CSV/Excel writers.</span></div>
+      </div>
+    </div>
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK 04</span><span class="ct">Local identity</span></div>
+      <p class="cw">Replace the vision-based identity step. Local digit-focused OCR for the student number as the primary key; local text OCR for the name as a secondary cross-check; fuzzy-match against the local roster. CLI confirmation flow: present ambiguous matches with the cropped handwriting image and ranked candidates. Hard invariant: bind only on a unique full-number match or explicit confirmation.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Clear cases on the sample papers bind automatically. Student B's cursive (or equivalent) is flagged for confirmation. No identifying info appears in any payload sent to the cloud (verified by inspection of outbound requests).</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">00</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv">Local identity module; updated identity-stage outputs.</span></div>
+      </div>
+      <div class="cnote"><span class="nl">Note</span>The privacy invariant is the load-bearing test here. The local OCR being weaker than cloud vision is fine; the confirmation flow exists for that reason. What must not slip is name or number entering a cloud payload anywhere.</div>
+    </div>
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK 05</span><span class="ct">Template registration + manifest-driven labelling</span></div>
+      <p class="cw">Read template box coordinates from the manifest. Find corner fiducials on the scanned page (or fall back to page edges and text features when absent); compute the alignment transform; crop at known coordinates. Label each box by reading the printed question number; fall back to v2's fuzzy text-match when no number is present. v2's blind geometric detection retained as the all-else-fails fallback.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Sample paper with fiducials registers correctly. Crops land within ~10 pixels of expected coordinates. Labels deterministically correct via number reading. Sample without fiducials falls back gracefully.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">00, 01</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv">Registration module; manifest-driven detector and labeller; updated box stage.</span></div>
+      </div>
+      <div class="cnote"><span class="nl">Note</span>The riskiest chunk in v3.0 because it has real image-processing math (alignment, skew handling). Worth focused testing with deliberately-misaligned scans. If registration math gets thorny, ship the fiducial-only happy path first and add the edge-and-feature fallback as a follow-on chunk.</div>
+    </div>
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK 06</span><span class="ct">Extended extraction schema + question-match cross-check</span></div>
+      <p class="cw">Update Pass 1 and Pass 2 prompts to return the extended schema: <code>value</code>, <code>unit</code> (separated), <code>working</code>, <code>answer_region_verbatim</code>, <code>parts</code> array for multi-part questions, plus the existing <code>confidence</code>, <code>kind</code>, <code>notes</code>. Add a <code>question_match</code> field where the model reports which question it thinks it sees, validated against the manifest.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Sample papers produce the extended schema. Multi-part question crops produce a <code>parts</code> array. A deliberately mislabelled box (planted as a test) triggers the question-match flag.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">01, 05</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv">Updated extraction module; updated extracted-data JSON schema; downstream readers updated to expect the new fields.</span></div>
+      </div>
+      <div class="cnote"><span class="nl">Note</span>Pin the schema with explicit JSON-schema validation on the model's output. The whole "extract rich digest once, reason over it many times" architecture rests on the digest being well-formed and stable.</div>
+    </div>
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK 07</span><span class="ct">Document-integrity QA &mdash; deterministic</span></div>
+      <p class="cw">After grading, walk the graded JSON against the manifest. Deterministic checks: every question present exactly once, in order; no empty answer where kind isn't blank; each crop region non-empty; marks sum to section and paper totals; identity bound for every paper. Emit a per-paper integrity verdict (clean, or a specific list of faults). Feed into the report.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Synthetic broken JSONs &mdash; missing question, duplicate, wrong order, sum mismatch &mdash; each trigger the corresponding specific flag. A clean JSON gets a clean verdict.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">01, 06</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv">Integrity QA module; <code>integrity_verdict.json</code> per paper.</span></div>
+      </div>
+    </div>
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK 08</span><span class="ct">Report UX redesign + gate integration</span></div>
+      <p class="cw">Redesign the instructor report template with information hierarchy: items needing decisions at the top, routine pass/fail detail below. Each flagged item points at the resolving correction (a corrections-file line or an edit command). Integrate the three gates (structure, key+policy, identity) as confirmation pages in the report flow.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Visual review on a sample run: the small number of things needing decisions are visually prominent above the fold. Each flag, when clicked, shows the exact resolving instruction.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">01&ndash;07</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv">Updated report templates; gate-page templates.</span></div>
+      </div>
+    </div>
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK 09</span><span class="ct">Web UI Level 1 &mdash; the control panel</span></div>
+      <p class="cw">A small Flask app serving the existing reports plus folder pickers, project setup, the three gate pages, and run buttons that trigger pipeline stages. No chat sidebar yet. The CLI and scripts continue to work independently &mdash; the UI is an additional front door, not a replacement.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Open localhost, complete a project end-to-end from the UI: set folders, ratify structure and key, set policy, confirm identities, run grading, view reports, apply corrections, re-run. CLI workflow still works in parallel.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">01&ndash;08</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv"><code>app.py</code>; Flask templates; static assets; the UI binary front door.</span></div>
+      </div>
+    </div>
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK 10</span><span class="ct">Formatting step &mdash; check-and-advise mode</span><span class="tagp par">Parallel</span></div>
+      <p class="cw">A separate authoring-time module in its own subpackage. Takes an input exam paper, evaluates it against the format standard, produces a report of what's missing: boxes, question numbers, corner fiducials, cover-page region. Does not modify the paper &mdash; just advises. Auto-augment mode is a later version's job.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Paper missing fiducials produces a clear flag. Well-formatted paper produces a clean report. The tool runs independently of the grading pipeline.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">01 (uses the manifest reader)</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv">Formatting-check module; format-check report.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- v3.0.x -->
+  <div class="vbanner b30x" id="v30x">
+    <p class="vlabel">v3.0.x &middot; UX polish</p>
+    <h2>Intelligent control panel</h2>
+    <p class="vintro">Ships once v3.0 is stable. A single chunk adds the chat sidebar to the web UI. This is the version Claude-savvy colleagues use.</p>
+    <p class="vdep">Depends on: v3.0 stable and used in anger for at least one real CA cycle.</p>
+  </div>
+  <section class="chunks">
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK 11</span><span class="ct">Web UI Level 2 &mdash; chat sidebar with project context</span></div>
+      <p class="cw">Add a persistent chat panel to the web UI, using the Anthropic SDK. Each message carries the current project context as system context: which exam, which stage, the relevant state-JSON snippets, recent log lines. The assistant can read state and reason about it; it cannot execute actions on its own. Per-project conversation history.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Open a project, ask "what's in the current key" &mdash; sensible context-aware answer. Ask "why is question 7 flagged" &mdash; useful explanation grounded in the actual flag state. Asking for an action returns a clear "I can't do that, here's what would" response.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">09</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv">Chat sidebar component; project-context provider.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- v3.1 -->
+  <div class="vbanner b31" id="v31">
+    <p class="vlabel">v3.1 &middot; Smart grading</p>
+    <h2>The answer-aware bundle</h2>
+    <p class="vintro">Everything that needs the answer-aware text-reasoning pass. Bundled into one version because they share the same machinery and ship best together.</p>
+    <p class="vdep">Depends on: v3.0 stable, extended-extraction digest reliably populated in production runs.</p>
+  </div>
+  <section class="chunks">
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK A1</span><span class="ct">Answer-aware text-reasoning pass</span></div>
+      <p class="cw">The infrastructure piece. Takes the extracted digest (value, unit, working, verbatim) plus the key (value, accepted values, working) and produces a structured reasoning output: verdict, equivalence assessment, explanation. Text-only call, no vision. Per-question configurable. Replaces and generalises v2's judge pass.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Run on the wrong pile from a recent v3.0 run; outputs match or improve on the same questions' v2-style judge verdicts. Equivalence handling (2/3 and 0.667) covered.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">v3.0 stable, particularly 06.</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv">Reasoning-pass module; updated graded JSON with reasoning trace.</span></div>
+      </div>
+    </div>
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK A2</span><span class="ct">Tier-2 partial credit applied automatically</span></div>
+      <p class="cw">When the marking policy declares a tier-2 rule ("right method, wrong number = half"), the reasoning pass evaluates the student's working against the key's working and applies the partial deduction. Update graded JSON; dashboards gain the badge.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Synthetic case &mdash; correct setup, arithmetic error in the final step &mdash; gets the half-credit deduction. The reasoning trace explains why.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">A1, 03</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv">Tier-2-enabled grader; updated dashboard styling.</span></div>
+      </div>
+    </div>
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK A3</span><span class="ct">Personalised feedback in the student dashboards</span></div>
+      <p class="cw">For each wrong or partial question, the reasoning pass generates a short "where it went wrong" explanation grounded in the student's actual working. Rendered in the student-view dashboard alongside the existing solution.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Sample paper with several wrong answers produces specific, accurate "you did X but should have done Y" feedback per question. Feedback never appears for fully-correct answers.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">A1</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv">Feedback generation module; updated student-view template.</span></div>
+      </div>
+    </div>
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK A4</span><span class="ct">Rubric grading for short descriptive answers</span></div>
+      <p class="cw">Extend the key schema to support a <code>rubric</code> shape: list of expected points, marks per point. The reasoning pass scores student descriptive text against the rubric, awarding marks per point hit. Graded JSON shows the per-point assessment.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Sample descriptive question with a four-point rubric. Student text hitting two points scores half; hitting all four scores full; hitting none scores zero. Per-point reasoning visible in the graded JSON.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">A1, 02</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv">Rubric-grading capability; updated key schema; descriptive-question support across the pipeline.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- v3.2 -->
+  <div class="vbanner b32" id="v32">
+    <p class="vlabel">v3.2 &middot; Distribution</p>
+    <h2>Packaged for broader use</h2>
+    <p class="vintro">The deployment-track version. Same codebase, additional packaging and onboarding work that makes the system handleable by less-technical colleagues.</p>
+    <p class="vdep">Depends on: v3.1 stable, your own runs settled, time to invest in packaging maintenance.</p>
+  </div>
+  <section class="chunks">
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK D1</span><span class="ct">PyInstaller packaging build</span></div>
+      <p class="cw">Add a packaging script that uses PyInstaller (or Briefcase) to bundle Python, Flask, the pipeline scripts, and dependencies into a single double-clickable executable per OS. Build and test on Windows and Mac.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Built executable runs end-to-end on a machine without Python or any project dependencies installed. Local file system access works. UI opens in the default browser.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">v3.1 stable</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv">Packaging script; build artefacts; release process documentation.</span></div>
+      </div>
+    </div>
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK D2</span><span class="ct">First-run setup wizard</span></div>
+      <p class="cw">Polish the first-run UI experience: API key entry with a test call to verify it works, default folder selection, basic settings, a brief tour of what each page does.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Fresh install on a clean machine. A non-technical user completes setup and runs a sample project without external help.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">09</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv">Setup wizard module; onboarding documentation.</span></div>
+      </div>
+    </div>
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK D3</span><span class="ct">Secure API key storage</span></div>
+      <p class="cw">Store the API key using the OS keychain where possible, an encrypted local config as fallback. Never in a plaintext config file on disk. UI lets the user update or rotate the key.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Key persists across restarts. Plaintext inspection of any config file does not reveal the key. UI rotation works without restart.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">09</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv">Key-storage module.</span></div>
+      </div>
+    </div>
+
+    <div class="chunk">
+      <div class="ch"><span class="cn">CHUNK D4</span><span class="ct">Update check (optional)</span></div>
+      <p class="cw">A check-for-updates feature surfaced in the UI; manual download flow if a new version is available. No auto-install &mdash; deliberate user step.</p>
+      <div class="cmeta">
+        <div class="cm"><span class="ml">Tests</span><span class="mv">Update check returns the latest version from your release endpoint. Download link works. UI doesn't nag.</span></div>
+        <div class="cm"><span class="ml">Depends on</span><span class="mv">D1</span></div>
+        <div class="cm"><span class="ml">Produces</span><span class="mv">Update-check module.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEYOND -->
+  <div class="vbanner bb" id="beyond">
+    <p class="vlabel">v4+ &middot; Optional &middot; Beyond</p>
+    <h2>Extensions, when warranted</h2>
+    <p class="vintro">Things worth thinking about, none of which need a decision now. List them so the roadmap doesn't pretend they don't exist; pick them up if and when they earn it.</p>
+  </div>
+  <section class="chunks">
+    <div class="chunk">
+      <div class="ch"><span class="cn">B1</span><span class="ct">Web UI Level 3 &mdash; tool-using agent in the panel</span></div>
+      <p class="cw">If the chat sidebar (Level 2) proves insufficient, give the in-UI assistant tools to read state and execute approved actions. Significant build effort: tool definitions, permission flows, error handling. Reach for this only if Claude Code in the terminal alongside isn't enough.</p>
+    </div>
+    <div class="chunk">
+      <div class="ch"><span class="cn">B2</span><span class="ct">Formatting step &mdash; auto-augment mode</span></div>
+      <p class="cw">Beyond check-and-advise: the formatter actually emits the augmented exam paper (boxes added, numbers added, fiducials placed) for the instructor to review and print. Real document-generation work; the bar for "print-ready" is high. A meaty sub-project that earns its own version.</p>
+    </div>
+    <div class="chunk">
+      <div class="ch"><span class="cn">B3</span><span class="ct">Larger schema extensions</span></div>
+      <p class="cw">If a new exam type genuinely breaks the box-question family &mdash; not a variation, a different shape &mdash; that's a schema-level extension to plan when the case is real. Don't speculate now.</p>
+    </div>
+  </section>
+
+  <!-- 07 WORKFLOW -->
+  <section id="workflow">
+    <h2><span class="vno">07</span>How to use this with Claude Code</h2>
+    <hr class="lead-rule lrgen">
+    <p>The chunks are designed for a clean iteration loop. For each one:</p>
+    <div class="howto">
+      <div class="hcard">
+        <p class="hn">1 &middot; Brief</p>
+        <p class="ht">Hand the chunk to Claude Code</p>
+        <p class="hd">Paste the chunk's What, Tests, Depends on, and Produces into the conversation. Point at the relevant existing files in the repo. Ask for an implementation plan first if it's a chunk with real complexity (05, A1).</p>
+      </div>
+      <div class="hcard">
+        <p class="hn">2 &middot; Build</p>
+        <p class="ht">Let it implement</p>
+        <p class="hd">Claude Code writes the code. You review the diffs as they appear. Push back on scope creep &mdash; if it starts pulling in work from a later chunk, redirect it back to the current scope.</p>
+      </div>
+      <div class="hcard">
+        <p class="hn">3 &middot; Verify</p>
+        <p class="ht">Run the tests</p>
+        <p class="hd">Execute the tests listed for the chunk. If they don't pass, the chunk isn't done &mdash; iterate. Don't accept "looks fine" without a passing test.</p>
+      </div>
+      <div class="hcard">
+        <p class="hn">4 &middot; Commit</p>
+        <p class="ht">Commit, then next</p>
+        <p class="hd">Commit the chunk as a single coherent change. Move to the next chunk in dependency order. Resist the urge to combine chunks &mdash; that's where the rhythm breaks.</p>
+      </div>
+    </div>
+    <div class="callout note">
+      <span class="ctag">Two specific things worth doing</span>
+      <p>First, keep a running notes file at the repo root (something like <code>v3_BUILD_LOG.md</code>) that records: chunk number, date, anything tricky encountered, anything deferred. Future-you and Claude Code will both thank you. Second, when a chunk surfaces a real design question that wasn't anticipated, stop and resolve it explicitly rather than letting the answer drift into the implementation. The agent will pick a reasonable default; you may not want that default permanent.</p>
+    </div>
+    <div class="callout rec">
+      <span class="ctag">When this roadmap meets reality</span>
+      <p>It won't survive contact with the first chunk unchanged, and that's normal. Treat the chunks as the contract; the dependency graph and the tests are the bits that matter most. If a chunk turns out larger than planned, split it cleanly &mdash; don't widen it. If it turns out smaller, fold the next one into it. The point is "test, commit, move on", not "follow the document to the letter."</p>
+    </div>
+  </section>
+
+  <footer>
+    AutoGrader v3 &mdash; Master Roadmap &nbsp;/&nbsp; agent-buildable plan, twenty chunks across four versions &nbsp;/&nbsp; v3.0 starts at Chunk 00
+  </footer>
+
+</div>
+</body>
+</html>

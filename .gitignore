@@ -1,0 +1,78 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# IDE and editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# AutoGrader data folders — never commit
+# inputs/ holds exam papers, solutions, roster, student scans
+# state/ holds pipeline working memory
+# outputs/ holds generated dashboards and CSVs
+inputs/
+state/
+outputs/
+
+# Test fixtures and samples that ARE meant to be committed should live
+# under tests/ or samples/, not under inputs/
+
+# Secrets — API keys, tokens, env files
+.env
+.env.*
+*.key
+secrets/
+credentials/
+
+# Build artefacts (PyInstaller, Briefcase — relevant from v3.2 onward)
+*.spec
+build_artefacts/
+dist_artefacts/
+
+# Logs
+*.log
+logs/
+
+# Jupyter checkpoints, in case any notebooks are used for exploration
+.ipynb_checkpoints/
+
+# Coverage
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

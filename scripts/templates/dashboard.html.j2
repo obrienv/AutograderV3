@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AVF2 CA2 - {{ paper.student_name or paper.source_filename }}</title>
+<style>
+  :root {
+    --col-right: #1d6b3a;
+    --col-right-bg: #e6f4ec;
+    --col-wrong: #a3262c;
+    --col-wrong-bg: #fbeaea;
+    --col-unknown: #7a5a16;
+    --col-unknown-bg: #fbf2dd;
+    --col-warn: #8a4a00;
+    --col-warn-bg: #fbeed5;
+    --col-low: #6a1b9a;
+    --col-low-bg: #f0e3f7;
+    --col-bg: #f6f7f9;
+    --col-card: #ffffff;
+    --col-border: #d8dde3;
+    --col-text: #1c1e21;
+    --col-muted: #5b6473;
+    --col-judge: #0d4f8b;
+    --col-judge-bg: #e1eef9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                 "Helvetica Neue", Arial, sans-serif;
+    background: var(--col-bg);
+    color: var(--col-text);
+    margin: 0;
+    padding: 24px;
+    line-height: 1.4;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  h1 { margin: 0 0 4px 0; font-size: 22px; }
+  h2 { margin: 0; font-size: 18px; }
+  h3 { margin: 0; font-size: 16px; }
+  .muted { color: var(--col-muted); font-size: 13px; }
+  .card {
+    background: var(--col-card);
+    border: 1px solid var(--col-border);
+    border-radius: 6px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .header-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .header-grid .summary { font-size: 14px; }
+  .header-grid .summary .row { margin-bottom: 4px; }
+  .header-grid .summary b { color: var(--col-text); }
+  .score-line {
+    font-size: 24px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .pill-right    { background: var(--col-right-bg);    color: var(--col-right); }
+  .pill-wrong    { background: var(--col-wrong-bg);    color: var(--col-wrong); }
+  .pill-unknown  { background: var(--col-unknown-bg);  color: var(--col-unknown); }
+  .pill-low      { background: var(--col-low-bg);      color: var(--col-low); }
+  .pill-medium   { background: var(--col-warn-bg);     color: var(--col-warn); }
+  .pill-high     { background: var(--col-right-bg);    color: var(--col-right); }
+  .pill-warn     { background: var(--col-warn-bg);     color: var(--col-warn); }
+  .pill-judge    { background: var(--col-judge-bg);    color: var(--col-judge); }
+  .pill-override { background: var(--col-judge-bg);    color: var(--col-judge); }
+  .pill-pending  { background: #e9ecef; color: #495057; }
+  .pill-ready    { background: var(--col-right-bg); color: var(--col-right); }
+  .pipeline-strip {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 12px;
+    color: var(--col-muted);
+  }
+  .pipeline-strip .step-label { margin-right: 4px; }
+  .pending-box {
+    border: 1px dashed var(--col-border);
+    border-radius: 4px;
+    padding: 16px;
+    color: var(--col-muted);
+    font-size: 13px;
+    text-align: center;
+    background: #fafbfc;
+  }
+  .alert-card {
+    background: #fff4e5;
+    border: 1px solid #d6850a;
+    border-left: 6px solid #b56400;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    color: #5a3300;
+  }
+  .alert-card h2 {
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 0 0 8px 0;
+    color: #7a4400;
+  }
+  .alert-card ul { margin: 0; padding-left: 20px; }
+  .alert-card li { margin-bottom: 6px; font-size: 14px; }
+  .alert-card .alert-detail { color: #6b3d00; font-size: 12px; }
+  .alert-card code {
+    background: #fde7c4;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 11px;
+  }
+  .identity-strip {
+    margin-top: 8px;
+    max-width: 100%;
+    border: 1px solid var(--col-border);
+    border-radius: 4px;
+  }
+  .qcard {
+    display: grid;
+    grid-template-columns: minmax(380px, 1.4fr) minmax(280px, 1fr);
+    gap: 18px;
+    background: var(--col-card);
+    border: 1px solid var(--col-border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .qcard.right    { border-left: 5px solid var(--col-right); }
+  .qcard.wrong    { border-left: 5px solid var(--col-wrong); }
+  .qcard.unknown  { border-left: 5px solid var(--col-unknown); }
+  .qcard.pending  { border-left: 5px solid #c0c4cc; }
+  .qbox-img {
+    width: 100%;
+    border: 1px solid var(--col-border);
+    border-radius: 4px;
+  }
+  .qhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .qhead .title { font-weight: 600; font-size: 15px; }
+  .qhead .topic { color: var(--col-muted); font-size: 12px; }
+  .kv {
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  .kv .row {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    padding: 4px 0;
+    border-bottom: 1px solid #eef0f3;
+  }
+  .kv .row:last-child { border-bottom: none; }
+  .kv .label { color: var(--col-muted); }
+  .value {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    word-break: break-word;
+  }
+  .verdict-block { display: flex; gap: 6px; flex-wrap: wrap; }
+  .notes {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: var(--col-warn-bg);
+    border-left: 3px solid var(--col-warn);
+    border-radius: 3px;
+    font-size: 12px;
+    color: var(--col-warn);
+  }
+  .solution {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: #eef7ee;
+    border-left: 3px solid #357a38;
+    border-radius: 3px;
+    font-size: 13px;
+    color: #1f4a22;
+    line-height: 1.45;
+  }
+  .solution h4 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f4a22;
+  }
+  .solution .answer-line {
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .solution .step { margin: 4px 0; }
+  .footnote {
+    text-align: center;
+    color: var(--col-muted);
+    font-size: 11px;
+    padding-top: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+{%- if paper_alerts and not student_view %}
+<div class="alert-card">
+  <h2>Paper needs attention</h2>
+  <ul>
+    {% for a in paper_alerts -%}
+    <li>
+      {%- if a.type == 'zero_boxes_on_page' %}
+        Page {{ a.page }} rendered but <b>no boxes were detected</b>. Questions on that page may be missing answers.
+      {%- elif a.type == 'incomplete_paper_box_count' %}
+        Only <b>{{ a.actual }}</b> question boxes detected across all pages (expected {{ a.expected }}). Some questions may not be graded.
+      {%- elif a.type == 'low_page_count' %}
+        Paper has <b>{{ a.page_count }}</b> pages (expected {{ a.expected }}). Likely an incomplete scan.
+      {%- elif a.type == 'extra_boxes_detected' %}
+        <b>{{ a.actual }}</b> boxes detected (expected {{ a.expected }}). Likely scanner-edge artefacts.
+      {%- else %}
+        {{ a.message or a.type }}
+      {%- endif %}
+      {% if a.page_image %}<div class="alert-detail">page image: <code>{{ a.page_image }}</code></div>{% endif %}
+      {% if a.overlay_image %}<div class="alert-detail">overlay: <code>{{ a.overlay_image }}</code></div>{% endif %}
+    </li>
+    {%- endfor %}
+  </ul>
+</div>
+{%- endif %}
+
+<div class="card">
+  <div class="header-grid">
+    <div>
+      <h1>{{ paper.student_name or "(name not extracted)" }}</h1>
+      <div class="muted">ID: {{ paper.student_id or "unknown" }} &middot;
+        Version {{ paper.version }}{% if not student_view %} &middot;
+        source: {{ paper.source_filename }}{% endif %}</div>
+      {%- if paper.graded_status == 'ready' %}
+      <div class="score-line">
+        {{ paper.score|float|round(1) }} / {{ paper.max_score|float|round(0) }}
+        <span class="muted" style="font-weight:400; font-size:16px;">
+          ({{ paper.percent|float|round(1) }}%)
+        </span>
+      </div>
+      <div class="muted" style="margin-top: 6px;">
+        right: <b>{{ summary.right }}</b> &middot;
+        wrong: <b>{{ summary.wrong }}</b>
+        {% if summary.unknown and not student_view %} &middot; unknown: <b>{{ summary.unknown }}</b>{% endif %}
+        {% if summary.needs_review|length and not student_view %}
+          &middot;
+          <span class="pill pill-warn">needs review: {{ summary.needs_review|length }}</span>
+        {% endif %}
+      </div>
+      {%- else %}
+      <div class="score-line">
+        <span class="pill pill-pending">grading pending</span>
+      </div>
+      <div class="muted" style="margin-top: 6px;">
+        Score will be computed once grading runs for this paper.
+      </div>
+      {%- endif %}
+      {%- if any_pending and not student_view %}
+      <div class="pipeline-strip" style="margin-top: 10px;">
+        <span class="step-label">pipeline:</span>
+        {% for step, status in pipeline_status.items() -%}
+          <span class="pill pill-{{ 'ready' if status == 'ready' else 'pending' }}">{{ step }}: {{ status }}</span>
+        {% endfor %}
+      </div>
+      {%- endif %}
+    </div>
+    <div class="summary">
+      <div class="row">
+        <b>Identity check</b>
+      </div>
+      {% if identity %}
+        {% if not student_view %}
+        <div class="row">Status:
+          {% if identity.match_status == 'match' %}
+            <span class="pill pill-right">match</span>
+          {% elif identity.match_status == 'partial' %}
+            <span class="pill pill-warn">partial</span>
+          {% else %}
+            <span class="pill pill-wrong">no match</span>
+          {% endif %}
+        </div>
+        <div class="row">Read name: <span class="value">{{ identity.extracted_name or "(none)" }}</span>
+          {% if identity.name_confidence %}
+            <span class="pill pill-{{ identity.name_confidence }}">{{ identity.name_confidence }}</span>
+          {% endif %}
+        </div>
+        <div class="row">Read ID: <span class="value">{{ identity.extracted_id_raw or "(none)" }}
+          {% if identity.extracted_id_normalised %}-&gt; {{ identity.extracted_id_normalised }}{% endif %}</span>
+          {% if identity.id_confidence %}
+            <span class="pill pill-{{ identity.id_confidence }}">{{ identity.id_confidence }}</span>
+          {% endif %}
+        </div>
+        {% if identity.match_reason %}
+          <div class="muted" style="margin-top: 4px;">{{ identity.match_reason }}</div>
+        {% endif %}
+        {% endif %}
+        {% if identity.strip_data_url %}
+          <img class="identity-strip" src="{{ identity.strip_data_url }}" alt="identity strip">
+        {% endif %}
+      {% else %}
+        {% if not student_view %}
+        <div class="muted">No identity record for this paper.</div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% for q in questions %}
+<div class="qcard {{ q.qcard_class }}">
+  <div>
+    {% if q.box_data_url %}
+      <img class="qbox-img" src="{{ q.box_data_url }}" alt="Q{{ q.qnum }} box">
+    {% elif q.box_status == 'pending' %}
+      <div class="pending-box">Box image pending<br>
+        <span style="font-size: 11px;">(box labelling has not run for this paper)</span>
+      </div>
+    {% else %}
+      <div class="muted">(no image for Q{{ q.qnum }})</div>
+    {% endif %}
+  </div>
+  <div>
+    <div class="qhead">
+      <div>
+        <div class="title">Q{{ q.qnum }} &middot; {{ q.topic or "" }}</div>
+        <div class="topic">{{ q.question_text|truncate(100) }}</div>
+      </div>
+      <div class="verdict-block">
+        {% if q.verdict_status == 'pending' %}
+          {% if not student_view %}<span class="pill pill-pending">verdict pending</span>{% endif %}
+        {% elif q.verdict == 'right' %}
+          <span class="pill pill-right">right</span>
+        {% elif q.verdict == 'wrong' %}
+          <span class="pill pill-wrong">wrong</span>
+        {% else %}
+          {% if not student_view %}<span class="pill pill-unknown">{{ q.verdict }}</span>{% endif %}
+        {% endif %}
+        {% if not student_view %}
+          {% if q.verdict_source == 'judge' %}
+            <span class="pill pill-judge">judge</span>
+          {% elif q.verdict_source == 'override' %}
+            <span class="pill pill-override">override</span>
+          {% endif %}
+          {% if q.student_confidence %}
+            <span class="pill pill-{{ q.student_confidence }}">{{ q.student_confidence }}</span>
+          {% endif %}
+        {% endif %}
+        {% if q.wording_issue and not student_view %}
+          <span class="pill pill-warn">wording issue</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="kv">
+      <div class="row">
+        <div class="label">Student value</div>
+        <div class="value">{% if q.answer_status == 'pending' %}<span class="pill pill-pending">Pass 1 pending</span>{% elif q.student_value not in (none, '') %}{{ q.student_value }}{% else %}(blank){% endif %}</div>
+      </div>
+      <div class="row">
+        <div class="label">Correct value</div>
+        <div class="value">{{ q.correct_primary }}{% if q.unit %} {{ q.unit }}{% endif %}</div>
+      </div>
+      {% if q.accepted_values and q.accepted_values|length > 1 %}
+        <div class="row">
+          <div class="label">Also accepted</div>
+          <div class="value">{{ q.accepted_values|join(', ') }}{% if q.unit %} {{ q.unit }}{% endif %}</div>
+        </div>
+      {% endif %}
+      <div class="row">
+        <div class="label">Marks</div>
+        <div class="value">{% if q.verdict_status == 'pending' %}<span class="muted">grading pending</span>{% else %}{{ q.marks|float|round(2) }} / {{ q.max_marks|float|round(2) }}{% endif %}</div>
+      </div>
+      <div class="row">
+        <div class="label">Reason</div>
+        <div class="value muted" style="font-size: 12px;">{% if q.verdict_status == 'pending' %}grading pending{% else %}{{ q.verdict_reason }}{% endif %}</div>
+      </div>
+    </div>
+
+    {% if show_solutions and q.verdict == 'wrong' and q.worked_solution %}
+      <div class="solution">
+        <h4>Solution</h4>
+        {% if q.answer_explanation %}
+          <div class="answer-line">{{ q.answer_explanation }}</div>
+        {% endif %}
+        {% for step in q.worked_solution %}
+          <div class="step">{{ step }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if q.passes_agree is sameas false and not student_view %}
+      <div class="notes">
+        <b>Pass 2 disagreed.</b><br>
+        Pass 1: <span class="value">{{ q.pass1_value or '(blank)' }}</span><br>
+        Pass 2: <span class="value">{{ q.pass2_value or '(blank)' }}</span>
+      </div>
+    {% endif %}
+
+    {% if q.notes_for_grader and not student_view %}
+      <div class="notes" style="background: #eef4fb; border-left-color: #4172a6; color: #1c3e63;">
+        <b>Answer-key note:</b> {{ q.notes_for_grader|truncate(280) }}
+      </div>
+    {% endif %}
+
+    {% if q.student_notes and not student_view %}
+      <div class="notes" style="background: #f3f1ee; border-left-color: #a08660; color: #5d4924;">
+        <b>Extraction notes:</b> {{ q.student_notes|truncate(280) }}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+
+<div class="footnote">
+  AVF2 CA2 grader v2 - generated {{ generated_at }} - questions: 20, marks each: 1.5, total: 30
+</div>
+
+</div>
+</body>
+</html>
